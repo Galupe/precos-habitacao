@@ -243,13 +243,17 @@ table{font-size:13px}th,td{padding:7px 5px}
 .photo{margin:0;position:relative}
 .photo img{display:block;width:100%;height:clamp(200px,32vw,400px);object-fit:cover;filter:saturate(.85) contrast(1.03)}
 .photo figcaption{position:absolute;left:max(5vw,16px);bottom:14px;color:#fff;font-size:14px;background:rgba(56,39,51,.78);padding:6px 12px;border-radius:6px;max-width:calc(100% - 32px)}
-.mosaic{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}.mosaic figure{grid-column:span 2}.mosaic figure:nth-child(-n+2){grid-column:span 3}
+.mosaic{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
 .mosaic figure{margin:0;position:relative;border-radius:10px;overflow:hidden}
 .mosaic img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:saturate(.88) contrast(1.04);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .mosaic figure:hover img{transform:scale(1.04)}
+.mfig{display:block;color:inherit;text-decoration:none;grid-column:span 2;border-radius:10px}.mfig:nth-child(-n+2){grid-column:span 3}.mfig:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.mosaic .go{display:block;font-size:12px;font-weight:600;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s;color:#ffd27a}.mfig:hover .go,.mfig:focus-visible .go{opacity:1;transform:none}
+.street svg.pinned .house{opacity:.3;transition:opacity .4s,transform .35s}.street svg.pinned .house.pin{opacity:1;transform:translateY(-6px)}.house.pin .win{fill:#ffd27a;fill-opacity:.95}.street svg.pinned .house.pin text{fill:#ffd27a;font-weight:700;font-size:15px}
+@media(hover:none){.mosaic .go{opacity:1;transform:none}}
 .mosaic figcaption{position:absolute;inset:auto 0 0 0;padding:22px 12px 10px;color:#fff;font-size:14px;line-height:1.35;background:linear-gradient(transparent,rgba(30,20,27,.88) 45%)}
 .mosaic figcaption b{display:block;font:600 17px Newsreader,Georgia,serif}
-@media(max-width:860px){.mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}.mosaic figure,.mosaic figure:nth-child(-n+2){grid-column:span 1}.mosaic figure:first-child{grid-column:span 2}}
+@media(max-width:860px){.mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}.mfig,.mfig:nth-child(-n+2){grid-column:span 1}.mfig:first-child{grid-column:span 2}}
 @media(max-width:600px){.shead.ph{background-image:linear-gradient(color-mix(in srgb,var(--cs) 78%,transparent),var(--cs) 85%),var(--img)}.shead .loc{text-align:left}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
 </style>
@@ -469,11 +473,11 @@ table{font-size:13px}th,td{padding:7px 5px}
 <h3 class="sec">Os países por detrás dos números</h3>
 <p>Cinco cidades da amostra, ordenadas do país onde os preços mais cresceram (Hungria, 1.º lugar) até um dos que quase não mexeram (Itália, 17.º).</p>
 <div class="mosaic">
-<figure><img src="fotos/budapeste.webp" alt="O Danúbio em Budapeste ao anoitecer, com o Parlamento" loading="lazy"><figcaption><b>Hungria</b>+2,65% por trimestre · 1.º lugar</figcaption></figure>
-<figure><img src="fotos/praga.webp" alt="Telhados de Praga vistos da torre de Petřín" loading="lazy"><figcaption><b>Chéquia</b>+1,83% por trimestre · 4.º lugar</figcaption></figure>
-<figure><img src="fotos/amesterdao.webp" alt="Casas estreitas ao longo de um canal em Amesterdão" loading="lazy"><figcaption><b>Países Baixos</b>+1,42% por trimestre · 7.º lugar</figcaption></figure>
-<figure><img src="fotos/copenhaga.webp" alt="Fachadas coloridas de Nyhavn, em Copenhaga" loading="lazy"><figcaption><b>Dinamarca</b>+1,08% por trimestre · 11.º lugar</figcaption></figure>
-<figure><img src="fotos/roma.webp" alt="Telhados e cúpulas de Roma" loading="lazy"><figcaption><b>Itália</b>−0,08% por trimestre · 17.º lugar</figcaption></figure>
+<a class="mfig" href="#inicio" data-cty="Hungary"><figure><img src="fotos/budapeste.webp" alt="O Danúbio em Budapeste ao anoitecer, com o Parlamento" loading="lazy"><figcaption><b>Hungria</b>+2,65% por trimestre · 1.º lugar<span class="go">Ver na rua das 17 casas →</span></figcaption></figure></a>
+<a class="mfig" href="#inicio" data-cty="Czechia"><figure><img src="fotos/praga.webp" alt="Telhados de Praga vistos da torre de Petřín" loading="lazy"><figcaption><b>Chéquia</b>+1,83% por trimestre · 4.º lugar<span class="go">Ver na rua das 17 casas →</span></figcaption></figure></a>
+<a class="mfig" href="#inicio" data-cty="Netherlands"><figure><img src="fotos/amesterdao.webp" alt="Casas estreitas ao longo de um canal em Amesterdão" loading="lazy"><figcaption><b>Países Baixos</b>+1,42% por trimestre · 7.º lugar<span class="go">Ver na rua das 17 casas →</span></figcaption></figure></a>
+<a class="mfig" href="#inicio" data-cty="Denmark"><figure><img src="fotos/copenhaga.webp" alt="Fachadas coloridas de Nyhavn, em Copenhaga" loading="lazy"><figcaption><b>Dinamarca</b>+1,08% por trimestre · 11.º lugar<span class="go">Ver na rua das 17 casas →</span></figcaption></figure></a>
+<a class="mfig" href="#inicio" data-cty="Italy"><figure><img src="fotos/roma.webp" alt="Telhados e cúpulas de Roma" loading="lazy"><figcaption><b>Itália</b>−0,08% por trimestre · 17.º lugar<span class="go">Ver na rua das 17 casas →</span></figcaption></figure></a>
 </div>
 <div class="pn"><a href="#robustez">← Robustez</a><a class="nx" href="#inicio">Voltar ao início</a></div>
 </div></div>
@@ -568,7 +572,10 @@ if(h>w*1.1)for(let yy=yb+w*.25;yy<base-w*.75;yy+=w*.55)s+=`<rect x="${x+w*.2}" y
 s+=`<text x="${x+w/2}" y="${base+18}" text-anchor="middle" font-size="${W<520?11:13}">${cd(c)}</text>`;if(W>=700)s+=`<text x="${x+w/2}" y="${yb-roof-fh-12}" text-anchor="middle" font-size="12">${f(CM[c].m,2)}</text>`;s+='</g>'});
 st.innerHTML=s+`<rect width="${W}" height="${H}" fill="transparent" id="stHit"/>`;
 hover($('#stHit'),e=>{const b=st.getBoundingClientRect();const k=Math.max(0,Math.min(n-1,Math.floor((e.clientX-b.left)/(w+gap))));const c=ORDER[k];st.querySelectorAll('.house').forEach((g,i)=>g.classList.toggle('on',i===k));showTip(e,`<b>${nm(c)}</b> · ${k+1}.º lugar<br>Crescimento médio: <b>${f(CM[c].m,2)}%</b> por trimestre<br>${GN[gp(c)]}`)},()=>st.querySelectorAll('.house.on').forEach(g=>g.classList.remove('on')))};
-const stRO=new ResizeObserver(drawStreet);stRO.observe(st);
+const stRO=new ResizeObserver(()=>{drawStreet();pinHouse()});stRO.observe(st);
+let PIN=-1;const pinHouse=()=>{st.classList.toggle('pinned',PIN>=0);st.querySelectorAll('.house').forEach(g=>g.classList.toggle('pin',+g.dataset.c===PIN))};
+document.querySelectorAll('.mfig').forEach(a=>a.addEventListener('click',()=>{PIN=D.paises.indexOf(a.dataset.cty);setTimeout(()=>{pinHouse();st.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})},60)}));
+st.addEventListener('pointerdown',()=>{PIN=-1;pinHouse()});
 const sb=st.closest('.street');new IntersectionObserver((es,ob)=>{if(es[0].isIntersecting){sb.classList.add('in');ob.disconnect();setTimeout(()=>sb.classList.add('done'),1800)}},{threshold:.3}).observe(sb);
 // cartões dos passos
 const STEPS=[["pergunta","var(--blue)","A pergunta","Dez explicações possíveis em três famílias, 17 países num mapa.","map"],["dados","var(--green)","Os dados","Explore cada país, as distribuições e as correlações.","bars"],["metodo","var(--pur)","O método","Veja o efeito within a acontecer com os dados reais.","scat"],["modelos","var(--or)","Os modelos","Compare M1, M2, M3 e efeitos aleatórios, ou veja a tabela.","coef"],["robustez","var(--och)","A robustez","Outras formas de controlar o tempo e outros desfasamentos.","lag"],["conclusoes","light-dark(#382733,#d9ccd3)","As conclusões","Respostas às três perguntas, gestão e limitações.","check"]];
