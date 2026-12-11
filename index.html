@@ -99,6 +99,13 @@ svg text{font-size:13px;font-family:"Public Sans",system-ui,sans-serif}
 .street{background:var(--aub);color:#f6f0f3;padding-top:clamp(32px,4vw,56px)}
 .street .fig{min-height:250px}
 .street .fig text{fill:#d9ccd3}
+.house{transition:transform .35s cubic-bezier(.34,1.5,.5,1)}.house.on{transform:translateY(-5px)}
+.house .win{transition:fill .3s,fill-opacity .3s}.house.on .win{fill:#ffd27a;fill-opacity:.95}
+.street.in .house{animation:rise .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}.street.done .house{animation:none}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+.flag{transform-box:fill-box;transform-origin:0 50%;animation:wave 3.4s ease-in-out infinite;animation-delay:var(--fd)}
+@keyframes wave{25%{transform:skewY(5deg) scaleX(.94)}75%{transform:skewY(-4deg) scaleX(.97)}}
+@media (prefers-reduced-motion:reduce){.flag,.street.in .house{animation:none}}
 .shead{background:var(--cs);color:#fff;padding-block:28px}
 .shead .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:0}
 .shead h2{font-size:clamp(28px,4vw,46px);max-width:24ch}
@@ -286,7 +293,7 @@ table{font-size:13px}th,td{padding:7px 5px}
 <div class="street band">
 <div class="wrap">
 <h3 style="color:#fff">Uma rua com 17 casas</h3>
-<p>Cada casa é um país e a sua altura é o crescimento médio dos preços por trimestre.</p>
+<p>Cada casa é um país, com a sua bandeira no telhado e a sua altura é o crescimento médio dos preços por trimestre.</p>
 <div class="fig"><svg id="street" role="img" aria-label="17 casas, uma por país, com altura proporcional ao crescimento médio dos preços"></svg></div>
 <div class="legend" style="color:#cbbcc4"><span><i style="background:#6aaed3"></i>Área Euro</span><span><i style="background:#86c27c"></i>Europa Central e de Leste</span><span><i style="background:#b293cf"></i>Ambos</span><span><i style="background:#d9b27a"></i>Nenhum</span></div>
 </div>
@@ -544,15 +551,26 @@ if(!RM)for(const el of document.querySelectorAll('[data-count]')){const to=+el.d
 // rua de casas
 const GH={e:"#6aaed3",c:"#86c27c",b:"#b293cf",o:"#d9b27a"};
 const st=$('#street');
-const drawStreet=()=>{const W=st.clientWidth,H=st.clientHeight;if(!W)return;const n=NC,gap=W<520?3:8,w=(W-gap*(n-1))/n,base=H-30,top=34,max=CM[ORDER[0]].m,u=(base-top-w*.45)/max;
+// h = faixas horizontais, v = verticais, x = cruz nórdica [fundo, cruz]
+const FL={Austria:['h','#C8102E','#fff','#C8102E'],Bulgaria:['h','#fff','#00966E','#D62612'],Cyprus:['cy'],Czechia:['cz'],Denmark:['x','#C8102E','#fff'],Finland:['x','#fff','#002F6C'],Germany:['h','#000','#DD0000','#FFCE00'],Hungary:['h','#CE2939','#fff','#477050'],Italy:['v','#009246','#fff','#CE2B37'],Latvia:['h','#9E3039','#9E3039','#fff','#9E3039','#9E3039'],Lithuania:['h','#FDB913','#006A44','#C1272D'],Netherlands:['h','#AE1C28','#fff','#21468B'],Portugal:['pt'],Romania:['v','#002B7F','#FCD116','#CE1126'],Slovenia:['h','#fff','#005DA4','#ED1C24'],Spain:['h','#AA151B','#F1BF00','#F1BF00','#AA151B'],Sweden:['x','#006AA7','#FECC00']};
+const flag=(c,x,y,w,h)=>{const t=FL[D.paises[c]],k=t[0],r=(a,b,cw,ch,f)=>`<rect x="${a}" y="${b}" width="${cw}" height="${ch}" fill="${f}"/>`;let o='';
+if(k==='h'){const n=t.length-1;t.slice(1).forEach((f,i)=>o+=r(x,y+i*h/n,w,h/n+.3,f))}
+else if(k==='v')t.slice(1).forEach((f,i)=>o+=r(x+i*w/3,y,w/3+.3,h,f));
+else if(k==='x')o=r(x,y,w,h,t[1])+r(x+w*.3,y,w*.16,h,t[2])+r(x,y+h*.4,w,h*.2,t[2]);
+else if(k==='pt')o=r(x,y,w*.4,h,'#006600')+r(x+w*.4,y,w*.6,h,'#FF0000')+`<circle cx="${x+w*.4}" cy="${y+h/2}" r="${h*.2}" fill="#FFCC29"/>`;
+else if(k==='cz')o=r(x,y,w,h/2,'#fff')+r(x,y+h/2,w,h/2,'#D7141A')+`<polygon points="${x},${y} ${x+w*.5},${y+h/2} ${x},${y+h}" fill="#11457E"/>`;
+else if(k==='cy')o=r(x,y,w,h,'#fff')+`<ellipse cx="${x+w/2}" cy="${y+h*.45}" rx="${w*.26}" ry="${h*.14}" fill="#D57800"/>`;
+return `<g class="flag" style="--fd:${-(c*.37)%3.4}s">${o}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#000" stroke-opacity=".15" stroke-width=".6"/></g>`};
+const drawStreet=()=>{const W=st.clientWidth,H=st.clientHeight;if(!W)return;const n=NC,gap=W<520?3:8,w=(W-gap*(n-1))/n,base=H-30,top=34,max=CM[ORDER[0]].m,fw=Math.max(9,Math.min(w*.62,26)),fh=fw*.66,u=(base-top-w*.45-fh-8)/max;
 let s=`<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#fff" stroke-opacity=".4"/>`;
 ORDER.forEach((c,k)=>{const x=k*(w+gap),h=Math.max(6,CM[c].m*u),roof=w*.42,yb=base-h,col=GH[gp(c)];
-s+=`<g class="house" data-c="${c}" style="--d:${k*40}ms"><rect x="${x}" y="${yb}" width="${w}" height="${h}" fill="${col}" rx="1"/><polygon points="${x-1},${yb+.5} ${x+w/2},${yb-roof} ${x+w+1},${yb+.5}" fill="${col}"/><rect x="${x+w*.38}" y="${base-Math.min(h*.35,w*.5)}" width="${w*.24}" height="${Math.min(h*.35,w*.5)}" fill="#382733" fill-opacity=".55"/>`;
-if(h>w*1.1)for(let yy=yb+w*.25;yy<base-w*.75;yy+=w*.55)s+=`<rect x="${x+w*.2}" y="${yy}" width="${w*.22}" height="${w*.22}" fill="#fff" fill-opacity=".55"/><rect x="${x+w*.58}" y="${yy}" width="${w*.22}" height="${w*.22}" fill="#fff" fill-opacity=".55"/>`;
-s+=`<text x="${x+w/2}" y="${base+18}" text-anchor="middle" font-size="${W<520?11:13}">${cd(c)}</text>`;if(W>=700)s+=`<text x="${x+w/2}" y="${yb-roof-6}" text-anchor="middle" font-size="12">${f(CM[c].m,2)}</text>`;s+='</g>'});
+s+=`<g class="house" data-c="${c}" style="--d:${k*40}ms"><rect x="${x}" y="${yb}" width="${w}" height="${h}" fill="${col}" rx="1"/><polygon points="${x-1},${yb+.5} ${x+w/2},${yb-roof} ${x+w+1},${yb+.5}" fill="${col}"/><line x1="${x+w/2}" x2="${x+w/2}" y1="${yb-roof}" y2="${yb-roof-fh-6}" stroke="#d9ccd3" stroke-width="1.2"/>${flag(c,x+w/2+.6,yb-roof-fh-6,fw,fh)}<rect x="${x+w*.38}" y="${base-Math.min(h*.35,w*.5)}" width="${w*.24}" height="${Math.min(h*.35,w*.5)}" fill="#382733" fill-opacity=".55"/>`;
+if(h>w*1.1)for(let yy=yb+w*.25;yy<base-w*.75;yy+=w*.55)s+=`<rect x="${x+w*.2}" y="${yy}" width="${w*.22}" height="${w*.22}" class="win" fill="#fff" fill-opacity=".55"/><rect x="${x+w*.58}" y="${yy}" width="${w*.22}" height="${w*.22}" class="win" fill="#fff" fill-opacity=".55"/>`;
+s+=`<text x="${x+w/2}" y="${base+18}" text-anchor="middle" font-size="${W<520?11:13}">${cd(c)}</text>`;if(W>=700)s+=`<text x="${x+w/2}" y="${yb-roof-fh-12}" text-anchor="middle" font-size="12">${f(CM[c].m,2)}</text>`;s+='</g>'});
 st.innerHTML=s+`<rect width="${W}" height="${H}" fill="transparent" id="stHit"/>`;
-hover($('#stHit'),e=>{const b=st.getBoundingClientRect();const k=Math.max(0,Math.min(n-1,Math.floor((e.clientX-b.left)/(w+gap))));const c=ORDER[k];showTip(e,`<b>${nm(c)}</b> · ${k+1}.º lugar<br>Crescimento médio: <b>${f(CM[c].m,2)}%</b> por trimestre<br>${GN[gp(c)]}`)})};
+hover($('#stHit'),e=>{const b=st.getBoundingClientRect();const k=Math.max(0,Math.min(n-1,Math.floor((e.clientX-b.left)/(w+gap))));const c=ORDER[k];st.querySelectorAll('.house').forEach((g,i)=>g.classList.toggle('on',i===k));showTip(e,`<b>${nm(c)}</b> · ${k+1}.º lugar<br>Crescimento médio: <b>${f(CM[c].m,2)}%</b> por trimestre<br>${GN[gp(c)]}`)},()=>st.querySelectorAll('.house.on').forEach(g=>g.classList.remove('on')))};
 const stRO=new ResizeObserver(drawStreet);stRO.observe(st);
+const sb=st.closest('.street');new IntersectionObserver((es,ob)=>{if(es[0].isIntersecting){sb.classList.add('in');ob.disconnect();setTimeout(()=>sb.classList.add('done'),1800)}},{threshold:.3}).observe(sb);
 // cartões dos passos
 const STEPS=[["pergunta","var(--blue)","A pergunta","Dez explicações possíveis em três famílias, 17 países num mapa.","map"],["dados","var(--green)","Os dados","Explore cada país, as distribuições e as correlações.","bars"],["metodo","var(--pur)","O método","Veja o efeito within a acontecer com os dados reais.","scat"],["modelos","var(--or)","Os modelos","Compare M1, M2, M3 e efeitos aleatórios, ou veja a tabela.","coef"],["robustez","var(--och)","A robustez","Outras formas de controlar o tempo e outros desfasamentos.","lag"],["conclusoes","light-dark(#382733,#d9ccd3)","As conclusões","Respostas às três perguntas, gestão e limitações.","check"]];
 const ICON={map:'<g fill="currentColor">'+[[3,0],[4,0],[2,1],[4,1],[1,2],[2,2],[4,2],[3,3],[2,4],[3,4],[4,4],[0,5],[1,5],[3,5],[4,5],[3,6]].map(([a,b])=>`<rect x="${a*13+60}" y="${b*9+2}" width="11" height="7" rx="1.5" opacity="${.35+((a+b)%3)*.25}"/>`).join('')+'</g>',
