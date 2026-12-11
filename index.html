@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preços da habitação na Europa</title>
+<meta name="claude:search" content="Site académico interativo sobre os determinantes do crescimento dos preços da habitação em 17 países europeus, com dados trimestrais e modelos de painel. Tem separadores para a pergunta, os dados, o método, os modelos, a robustez e as conclusões, com mapa de países, explorador por país, correlações, dispersão within, gráficos de coeficientes e tabelas de regressão, todos com valores ao passar o rato. Visual sóbrio com faixas de cor, como uma revista científica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE work: académico, sóbrio, para colegas e professor explorarem sozinhos
+   IDEA uma separata de revista científica em separadores, cada um com a sua faixa de cor (paleta Aspect)
+   PICTURE início: série do crescimento médio + rua de 17 casas com a altura do crescimento de cada país; depois mapa, explorador, dispersão within e coeficientes
+   COLOUR branco ou noite beringela; beringela, laranja (significativo), azul, verde, roxo, ocre
+   TYPE Newsreader nos títulos + Public Sans no texto
+   LAYOUT separadores no topo (no telemóvel em baixo); cada separador é uma página com faixa de título e anterior/seguinte */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1418);--ink:light-dark(#2a1d26,#f2ecef);--mut:light-dark(#6b5d66,#b6a9b1);
+--line:light-dark(#e7e1e4,#3a2f36);--surf:light-dark(#f7f4f6,#241c21);
+--aub:#382733;--or:light-dark(#b35900,#ff9a33);--blue:light-dark(#15597B,#6aaed3);--green:light-dark(#3d7536,#86c27c);
+--pur:light-dark(#63487B,#b293cf);--och:light-dark(#8a6430,#d9b27a);--ns:light-dark(#a99ca4,#6f636b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:21px;margin-bottom:8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding-block:clamp(26px,4vw,56px);padding-inline:max(5vw,16px)}
+.stripes{display:flex;height:8px}.stripes i{flex:1}
+.c1{background:#F77D00}.c2{background:#382733}.c3{background:#15597B}.c4{background:#4A8642}.c5{background:#63487B}.c6{background:#C69A5A}
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{flex:1 0 auto;padding:13px 14px 11px;color:var(--mut);text-decoration:none;font-size:14px;font-weight:600;border-top:4px solid var(--c);transition:background .25s,color .25s;white-space:nowrap;text-align:center}
+nav.tabs a:hover,nav.tabs a:focus-visible{color:var(--ink);background:var(--surf);outline:none}
+nav.tabs a:focus-visible,a.card:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+nav.tabs a[aria-current=page]:focus-visible{color:#fff;background:var(--cs);outline-color:#fff}
+nav.tabs .wrap.end{mask-image:none}
+nav.tabs a[aria-current=page]{background:var(--cs);color:#fff}
+.view[hidden]{display:none}
+.view.enter{animation:enter .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{background:var(--aub);color:#f6f0f3}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);grid-template-areas:"t t" "k c";gap:clamp(18px,3vw,36px) clamp(20px,4vw,56px);align-items:center}
+.hero .tt{grid-area:t}.hero .kk{grid-area:k}.hero .cc{grid-area:c}.hero h1{max-width:24ch}
+.hero p{color:#d9ccd3}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.kpi b{display:block;font:600 clamp(28px,3.6vw,40px)/1 Newsreader,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi{border-top:1px solid rgba(255,255,255,.18);padding-top:10px}.kpi span{font-size:13px;color:#cbbcc4}.kpi.main b{color:#ffa640}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:pan-y}
+.hero .fig text{fill:#d9ccd3}
+svg text{font-size:13px;font-family:"Public Sans",system-ui,sans-serif}
+.cap{font-size:13px;color:var(--mut);margin-top:8px}.hero .cap{color:#bcaab4}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.6s .2s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.street{background:var(--aub);color:#f6f0f3;padding-top:clamp(32px,4vw,56px)}
+.street .fig{min-height:250px}
+.street .fig text{fill:#d9ccd3}
+.shead{background:var(--cs);color:#fff;padding-block:28px}
+.shead .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.shead h2{font-size:clamp(28px,4vw,46px);max-width:24ch}
+.shead small{order:-1;font-size:12px;text-transform:uppercase;letter-spacing:.12em;opacity:.9;font-weight:700;margin-bottom:12px}
+.lead{font-size:18px;line-height:1.55;max-width:64ch;margin-bottom:22px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.g57{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card h3{color:var(--c,var(--ink))}
+a.card{text-decoration:none;display:block;transition:transform .2s,border-color .2s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--c)}
+a.card svg{display:block;width:100%;height:70px;margin-bottom:10px}
+a.card p{font-size:15px;color:var(--mut);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:13px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--bg);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sec{margin-top:clamp(48px,6vw,72px)}
+.sec>h3,h3.sec,.band>.wrap>h3{font-size:clamp(22px,2.4vw,27px);margin-bottom:12px}
+.bars{display:grid;gap:4px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px;padding:2px 4px;border-radius:6px;cursor:pointer}
+.bar:hover,.bar.sel{background:var(--surf)}
+.bar.sel span:first-child{font-weight:700}
+.bar .tr{position:relative;height:16px}
+.bar .tr i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--k);transform-origin:left;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.bar .z{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--mut)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars.pre .tr i{transform:scaleX(0)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.ok{color:var(--green);font-weight:600}.mid{color:var(--och);font-weight:600}.warn{color:var(--or);font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}
+.ctl label{font-size:14px;color:var(--mut)}
+select{font:500 16px "Public Sans",sans-serif;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+select:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.btns button,.pn a{font:600 14px "Public Sans",sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.btns button:hover{border-color:var(--c)}
+.btns button:focus-visible,.pn a:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.btns button[aria-pressed=true]{background:var(--cs);border-color:var(--cs);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(6em,1fr));gap:10px;margin:12px 0}
+.stats div{background:var(--surf);border-radius:8px;padding:10px 12px}
+.stats b{display:block;font:600 22px/1.1 Newsreader,Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats span{font-size:13px;color:var(--mut)}
+.coef{display:grid;gap:2px}
+.crow{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 5.6em;gap:12px;align-items:center;min-height:34px;transition:opacity .4s;border-radius:6px}
+.crow:nth-child(even){background:color-mix(in srgb,var(--surf) 55%,transparent)}.crow:hover{background:var(--surf)}
+.crow .cl{font-size:14px;line-height:1.25;padding-left:4px}.crow .cl small{color:var(--mut);white-space:nowrap}
+.ct{position:relative;height:30px}
+.ct .z{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--mut)}
+.ct .ci{position:absolute;top:13px;height:4px;border-radius:2px;background:var(--ns);transition:left .6s cubic-bezier(.3,.7,.2,1),width .6s cubic-bezier(.3,.7,.2,1),background .4s}
+.ct .dot{position:absolute;top:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--ns);border:2px solid var(--bg);transition:left .6s cubic-bezier(.3,.7,.2,1),background .4s}
+.ct.multi{height:40px}.ct.multi .ci{height:3px}.ct.multi .dot{width:10px;height:10px;margin-left:-5px;border-width:1px}
+.crow .cv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px;padding-right:4px}
+.crow.s5 .ci,.crow.s5 .dot{background:var(--or)}.crow.s5 .cv{font-weight:700;color:var(--or)}
+.crow.s10 .ci,.crow.s10 .dot{background:var(--och)}.crow.s10 .cv{color:var(--och);font-weight:600}
+.crow.off{opacity:.3}.crow.off .ci,.crow.off .dot{opacity:0}
+.axis{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 5.6em;gap:12px;margin-top:4px}
+.axis div{position:relative;height:20px;font-size:13px;color:var(--mut)}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.out{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+.out b{font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+.rtab td,.rtab th{text-align:center;white-space:nowrap}.rtab td:first-child,.rtab th:first-child{text-align:left;white-space:normal}
+.rtab .se{color:var(--mut);font-size:13px}.rtab .sig{color:var(--or);font-weight:700}.rtab tr.sep td{border-top:2px solid var(--ink)}
+.lag{display:grid;grid-template-columns:2.6em repeat(8,minmax(0,1fr));gap:4px;align-items:stretch}
+.lag .yl{position:relative;height:230px;font-size:13px;color:var(--mut)}
+.lag .yl span{position:absolute;right:4px;transform:translateY(50%)}
+.lcol{cursor:default;border-radius:6px}.lcol:hover{background:var(--surf)}
+.lt{position:relative;height:230px;border-bottom:1px solid var(--line)}
+.lt .z{position:absolute;left:0;right:0;height:1px;background:var(--mut);opacity:.7}
+.lt .ci{position:absolute;left:50%;width:4px;margin-left:-2px;border-radius:2px;background:var(--ns);transition:bottom .6s cubic-bezier(.3,.7,.2,1),height .6s cubic-bezier(.3,.7,.2,1),background .4s}
+.lt .dot{position:absolute;left:50%;width:14px;height:14px;margin:0 0 -7px -7px;border-radius:50%;background:var(--ns);border:2px solid var(--bg);transition:bottom .6s cubic-bezier(.3,.7,.2,1),background .4s}
+.lt.sig .ci,.lt.sig .dot{background:var(--or)}
+.lx{text-align:center;font-size:13px;color:var(--mut);padding-top:4px}
+.route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative}
+.step{position:relative;padding:18px 18px 18px 0}
+.step .num{width:38px;height:38px;border-radius:50%;background:var(--cs);color:#fff;display:grid;place-items:center;font:600 18px Newsreader,serif;position:relative;z-index:1}
+.route::before{content:"";position:absolute;left:19px;right:19px;top:37px;height:3px;background:linear-gradient(90deg,var(--blue),var(--green),var(--or))}
+.step h3{margin-top:12px}
+.step .t{font-size:14px;background:var(--surf);border-radius:8px;padding:10px 12px;margin-top:8px}
+.step .t b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq{font-family:Newsreader,Georgia,serif;font-size:clamp(17px,2vw,21px);background:var(--surf);border-radius:10px;padding:16px 18px;overflow-x:auto;white-space:nowrap;margin:8px 0 6px}
+.eq sub{font-size:.7em}
+.cty{cursor:pointer;transition:filter .2s}.cty:hover{filter:brightness(1.12)}
+#scat circle{transition:transform .9s cubic-bezier(.4,.1,.2,1),opacity .3s,fill .3s}
+#scat.noanim circle{transition:none}
+#scat.hl circle{opacity:.12}#scat.hl circle.on{opacity:1;fill:var(--or)}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+summary:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:12px}
+.gal figure{margin:0}.gal img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+.gal figcaption{font-size:13px;color:var(--mut);margin-top:4px}
+blockquote{margin:16px 0;padding:14px 18px;border-left:5px solid var(--or);background:var(--surf);border-radius:0 10px 10px 0;font-family:Newsreader,Georgia,serif;font-size:19px;line-height:1.45}
+.verdict{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;color:#fff;background:var(--k);margin-bottom:10px}
+ul.lst{padding-left:20px;margin:6px 0}ul.lst li{margin-bottom:6px}
+.sign{font-weight:700;white-space:nowrap}.sign.p{color:var(--green)}.sign.m{color:var(--or)}
+.pn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:40px;padding-top:18px;border-top:1px solid var(--line)}
+.pn a{text-decoration:none;display:inline-flex;align-items:center}
+.pn a.nx{background:var(--cs);border-color:var(--cs);color:#fff}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;max-width:260px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#tip b{font-variant-numeric:tabular-nums}
+#tip[hidden]{display:none}
+footer{background:var(--surf);color:var(--mut);font-size:14px;border-top:6px solid transparent;border-image:linear-gradient(90deg,#F77D00,#382733,#15597B,#4A8642,#63487B,#C69A5A) 1}
+footer .wrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:end}
+footer b{color:var(--ink)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "c" "k"}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid2,.g57,footer .wrap{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}
+.route{grid-template-columns:minmax(0,1fr)}.route::before{left:18px;right:auto;top:20px;bottom:20px;width:3px;height:auto;background:linear-gradient(180deg,var(--blue),var(--green),var(--or))}
+.step{padding:10px 0 14px 56px}.step .num{position:absolute;left:0;top:10px}.step h3{margin-top:4px}}
+@media(max-width:600px){
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs a{padding:12px 12px 10px;font-size:13px}
+body{padding-bottom:64px}
+.crow,.axis{grid-template-columns:minmax(0,1fr) 4.8em;gap:2px 8px}
+.crow .cl{grid-column:1/-1}
+.axis div:first-child,.axis div:last-child{display:none}
+.bar{grid-template-columns:7em minmax(0,1fr) 3.6em}
+.lag{grid-template-columns:2.4em repeat(8,minmax(0,1fr))}
+.lead{font-size:17px}
+.btns button{flex:1 1 auto}
+nav.tabs .wrap{mask-image:linear-gradient(90deg,#000 86%,transparent)}
+.bar{min-height:40px}
+table{font-size:13px}th,td{padding:7px 5px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l) ": ";color:var(--mut);font-size:13px}.stack td.n{text-align:left}}
+.shead.ph{position:relative;background-image:linear-gradient(90deg,var(--cs) 38%,color-mix(in srgb,var(--cs) 60%,transparent) 100%),var(--img);background-size:cover;background-position:var(--pos,center);padding-block:clamp(56px,9vw,120px) 24px}
+.shead .loc{display:block;width:100%;font-size:13px;opacity:.92;margin-top:22px;text-align:right;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.photo{margin:0;position:relative}
+.photo img{display:block;width:100%;height:clamp(200px,32vw,400px);object-fit:cover;filter:saturate(.85) contrast(1.03)}
+.photo figcaption{position:absolute;left:max(5vw,16px);bottom:14px;color:#fff;font-size:14px;background:rgba(56,39,51,.78);padding:6px 12px;border-radius:6px;max-width:calc(100% - 32px)}
+.mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.mosaic figure{margin:0;position:relative;border-radius:10px;overflow:hidden}
+.mosaic img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:saturate(.88) contrast(1.04);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.mosaic figure:hover img{transform:scale(1.04)}
+.mosaic figcaption{position:absolute;inset:auto 0 0 0;padding:22px 12px 10px;color:#fff;font-size:14px;line-height:1.35;background:linear-gradient(transparent,rgba(30,20,27,.88) 45%)}
+.mosaic figcaption b{display:block;font:600 17px Newsreader,Georgia,serif}
+@media(max-width:860px){.mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.shead.ph{background-image:linear-gradient(color-mix(in srgb,var(--cs) 78%,transparent),var(--cs) 85%),var(--img)}.shead .loc{text-align:left}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="stripes" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c5"></i><i class="c6"></i></div>
+<nav class="tabs" aria-label="Separadores"><div class="wrap">
+<a href="#inicio" style="--cs:#382733;--c:light-dark(#382733,#d9ccd3)">Início</a>
+<a href="#pergunta" style="--cs:#15597B;--c:var(--blue)">Pergunta</a>
+<a href="#dados" style="--cs:#3d7536;--c:var(--green)">Dados</a>
+<a href="#metodo" style="--cs:#63487B;--c:var(--pur)">Método</a>
+<a href="#modelos" style="--cs:#b35900;--c:var(--or)">Modelos</a>
+<a href="#robustez" style="--cs:#8a6430;--c:var(--och)">Robustez</a>
+<a href="#conclusoes" style="--cs:#382733;--c:light-dark(#382733,#d9ccd3)">Conclusões</a>
+</div></nav>
+
+<!-- INÍCIO -->
+<main>
+<section class="view" id="inicio" style="--cs:#382733;--c:light-dark(#382733,#d9ccd3)">
+<header class="hero band">
+<div class="wrap">
+<div class="tt">
+<h1>O crescimento do PIB é o único determinante com associação significativa e estável aos preços da habitação</h1>
+<p style="margin-top:16px">Estudo em painel de 17 países europeus com dados trimestrais, de 2012 a 2025. Toque ou passe o rato pelos gráficos para ver os valores, e use os separadores para seguir o trabalho passo a passo.</p>
+</div>
+<div class="kk"><div class="kpis">
+<div class="kpi main"><b data-count="0.209" data-d="3">0,209</b><span>associação do PIB (t−1) no modelo principal, em d.p.</span></div>
+<div class="kpi"><b data-count="864" data-d="0">864</b><span>observações país-trimestre</span></div>
+<div class="kpi"><b data-count="17" data-d="0">17</b><span>países</span></div>
+<div class="kpi"><b>52</b><span>trimestres, 2012T3 a 2025T2</span></div>
+</div></div>
+<div class="cc">
+<div class="fig" style="min-height:320px"><svg id="heroSvg" role="img" aria-label="Crescimento médio trimestral dos preços da habitação nos 17 países, 2012 a 2025"></svg></div>
+<p class="cap">Crescimento médio trimestral dos preços da habitação nos 17 países (%), na amostra de estimação.</p>
+</div>
+</div>
+</header>
+<figure class="photo"><img src="fotos/copenhaga.webp" alt="Fachadas coloridas das casas de Nyhavn, em Copenhaga, junto ao canal" loading="lazy"><figcaption>Nyhavn, Copenhaga. Dinamarca: +1,08% por trimestre</figcaption></figure>
+<div class="street band">
+<div class="wrap">
+<h3 style="color:#fff">Uma rua com 17 casas</h3>
+<p>Cada casa é um país e a sua altura é o crescimento médio dos preços por trimestre.</p>
+<div class="fig"><svg id="street" role="img" aria-label="17 casas, uma por país, com altura proporcional ao crescimento médio dos preços"></svg></div>
+<div class="legend" style="color:#cbbcc4"><span><i style="background:#6aaed3"></i>Área Euro</span><span><i style="background:#86c27c"></i>Europa Central e de Leste</span><span><i style="background:#b293cf"></i>Ambos</span><span><i style="background:#d9b27a"></i>Nenhum</span></div>
+</div>
+</div>
+<div class="band"><div class="wrap">
+<h2>O estudo em seis passos</h2>
+<p class="note" style="margin-bottom:18px">Cada cartão abre um separador.</p>
+<div class="grid3" id="steps"></div>
+</div></div>
+</section>
+
+<!-- PERGUNTA -->
+<section class="view" id="pergunta" style="--cs:#15597B;--c:var(--blue)" hidden>
+<div class="shead band ph" style="--img:url(fotos/amesterdao.webp);--pos:center 40%"><div class="wrap"><h2>O que faz os preços das casas crescer mais depressa num país do que noutro?</h2><small>Pergunta e amostra</small><span class="loc">Amesterdão, Países Baixos: +1,42% por trimestre</span></div></div>
+<div class="band"><div class="wrap">
+<p class="lead">Juntámos dez possíveis explicações em três famílias: quanto as pessoas podem e querem comprar (procura), quanto custa e quão fácil é pedir crédito (financeiros) e quanto se constrói (oferta). Seguimos a abordagem de Melecky e Paksi (2024), que estudaram 15 países europeus entre 2000 e 2020.</p>
+<div class="grid3">
+<div class="card" style="--c:var(--blue)"><h3>1. Procura</h3><p>Qual o impacto dos determinantes da procura nos preços da habitação?</p><div class="chips"><span class="chip">PIB (t−1)</span><span class="chip">Desemprego (t−6)</span><span class="chip">Salários (t−6)</span><span class="chip">População (t−1)</span><span class="chip">Inflação (t−1)</span></div></div>
+<div class="card" style="--c:var(--green)"><h3>2. Financeiros</h3><p>Qual o impacto dos determinantes financeiros nos preços da habitação?</p><div class="chips"><span class="chip">Juro de longo prazo (t−6)</span><span class="chip">Crédito às famílias (t−6)</span></div></div>
+<div class="card" style="--c:var(--pur)"><h3>3. Oferta</h3><p>Qual o contributo dos determinantes da oferta face à procura e ao financiamento?</p><div class="chips"><span class="chip">Custos de construção (t−6)</span><span class="chip">Produção na construção (t−6)</span><span class="chip">Licenças (t−6)</span></div></div>
+</div>
+<div class="g57 sec">
+<div>
+<h3>Os 17 países</h3>
+<p>Os 17 países da amostra a cor; os restantes a cinzento. Toque num país para ver o crescimento médio e, com um segundo toque, abri-lo no explorador de dados.</p>
+<div class="btns" id="mapBtns" role="group" aria-label="Cor do mapa"><button type="button" data-m="g" aria-pressed="true">Por grupo</button><button type="button" data-m="v" aria-pressed="false">Por crescimento médio</button></div>
+<div class="legend" id="mapLeg"></div>
+</div>
+<div class="fig" style="min-height:0;aspect-ratio:1000/1003"><svg id="map" role="img" aria-label="Mapa da Europa com os 17 países da amostra"></svg></div>
+</div>
+<div class="sec">
+<h3>As variáveis e o que se esperava</h3>
+<p>O sinal esperado é o da tabela de hipóteses do ponto 4 do trabalho; a última coluna resume o artigo base.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Variável</th><th>Família</th><th>Transformação</th><th>Desfas.</th><th>Sinal esperado</th><th>Artigo base (Melecky e Paksi, 2024)</th></tr></thead><tbody id="vtab"></tbody></table></div>
+<p class="note">Variável dependente: taxa de variação trimestral dos preços da habitação (%), e não o nível. Desfasamento de 1 trimestre nas variáveis de efeito rápido e de 6 nas de efeito lento, como no artigo base.</p>
+</div>
+<div class="pn"><a href="#inicio">← Início</a><a class="nx" href="#dados">Dados →</a></div>
+</div></div>
+</section>
+
+<!-- DADOS -->
+<section class="view" id="dados" style="--cs:#3d7536;--c:var(--green)" hidden>
+<div class="shead band ph" style="--img:url(fotos/budapeste.webp);--pos:center 55%"><div class="wrap"><h2>Os preços subiram 1,27% por trimestre, mas a variação está sobretudo dentro de cada país</h2><small>Dados</small><span class="loc">Budapeste, Hungria: o país onde os preços mais cresceram, +2,65% por trimestre</span></div></div>
+<div class="band"><div class="wrap">
+<p class="lead">Em média, as casas ficaram 1,27% mais caras a cada trimestre. A Hungria lidera; a Itália e a Finlândia quase não mexeram. Mas os preços oscilam muito mais ao longo do tempo dentro de cada país do que entre países, e é essa variação que o modelo vai usar.</p>
+<h3>Explorador por país</h3>
+<div class="ctl"><label for="cSel">País</label><select id="cSel"></select><label for="cSel2">comparar com</label><select id="cSel2"></select></div>
+<div class="legend" id="cLeg"></div><div class="fig" style="min-height:300px"><svg id="cLine" role="img" aria-label="Crescimento trimestral dos preços no país escolhido, comparado com a média dos 17"></svg></div>
+<div class="stats" id="cStats"></div>
+<div class="grid2 sec">
+<div>
+<h3>Crescimento médio por país (% por trimestre)</h3>
+<div class="bars pre" id="bars"></div>
+<p class="cap">Média de 2012T3 a 2025T2 na amostra de estimação. Toque numa barra para a ver no explorador.</p>
+</div>
+<div>
+<h3>Distribuição de cada variável</h3>
+<div class="ctl"><label for="hSel">Variável</label><select id="hSel"></select></div>
+<div class="fig" style="min-height:260px"><svg id="hist" role="img" aria-label="Histograma da variável escolhida"></svg></div>
+<div class="stats" id="hStats"></div>
+<p class="note">Within: desvio-padrão dentro de cada país ao longo do tempo. Between: desvio-padrão entre as médias dos países.</p>
+</div>
+</div>
+<div class="sec">
+<h3>Correlações entre as variáveis</h3>
+<div class="g57">
+<div><p>As variáveis explicativas estão pouco correlacionadas entre si: a maior correlação é 0,39, entre a inflação e os custos de construção, longe do limite de 0,9 dos slides. Com os preços, as correlações mais altas são as do PIB (0,24) e dos salários (0,23).</p>
+<div class="legend"><span><i style="background:var(--blue)"></i>negativa</span><span><i style="background:var(--or)"></i>positiva</span><span>cor mais forte = correlação maior</span></div></div>
+<div class="fig" style="min-height:420px"><svg id="heat" role="img" aria-label="Matriz de correlações"></svg></div>
+</div>
+</div>
+<details><summary>Ver os gráficos originais do Stata</summary><div class="gal">
+<figure><img src="box_phab_pais.png" alt="Boxplots da taxa de variação dos preços por país" loading="lazy"><figcaption>Preços por país</figcaption></figure>
+<figure><img src="hist_phab.png" alt="Histograma da taxa de variação dos preços" loading="lazy"><figcaption>Distribuição dos preços</figcaption></figure>
+<figure><img src="hist_regressores.png" alt="Histogramas das variáveis explicativas" loading="lazy"><figcaption>Distribuição das variáveis explicativas</figcaption></figure>
+<figure><img src="box_regressores.png" alt="Boxplots das variáveis explicativas em unidades originais" loading="lazy"><figcaption>Variáveis explicativas em unidades originais</figcaption></figure>
+</div></details>
+<div class="pn"><a href="#pergunta">← Pergunta</a><a class="nx" href="#metodo">Método →</a></div>
+</div></div>
+</section>
+
+<!-- MÉTODO -->
+<section class="view" id="metodo" style="--cs:#63487B;--c:var(--pur)" hidden>
+<div class="shead band ph" style="--img:url(fotos/praga.webp);--pos:center 45%"><div class="wrap"><h2>Os testes escolhem efeitos fixos, com efeitos temporais e erros cluster por país</h2><small>Método</small><span class="loc">Praga vista de Petřín, Chéquia: +1,83% por trimestre</span></div></div>
+<div class="band"><div class="wrap">
+<p class="lead">Cada país tem características próprias que não medimos (cultura de compra de casa, leis, geografia). Se as ignorarmos, confundimos "este país é diferente" com "esta variável tem efeito". A solução é comparar cada país consigo próprio ao longo do tempo, e cada trimestre com os outros países no mesmo trimestre.</p>
+<h3>Veja o "within" a acontecer, com os nossos dados</h3>
+<div class="ctl"><label for="sVar">Variável no eixo horizontal</label><select id="sVar"><option value="0">Crescimento do PIB (t−1)</option><option value="2">Crescimento dos salários (t−6)</option><option value="6">Var. do crédito às famílias (t−6)</option><option value="4">Inflação (t−1)</option></select></div>
+<div class="btns" id="sBtns" role="group" aria-label="Transformação dos dados"><button type="button" data-s="0" aria-pressed="true">1. Dados originais</button><button type="button" data-s="1" aria-pressed="false">2. Retirar a média de cada país</button><button type="button" data-s="2" aria-pressed="false">3. Retirar também a média de cada trimestre</button></div>
+<div class="fig" style="min-height:380px"><svg id="scat" role="img" aria-label="Dispersão das 864 observações: preços contra a variável escolhida"></svg></div>
+<p class="note" id="sNote"></p>
+<div class="route sec">
+<div class="step" style="--cs:#15597B"><div class="num">1</div><h3>Pooled OLS chega?</h3><p>Não. Há diferenças entre países que não podem ser ignoradas.</p><div class="t">F de efeitos de país: <b>F(16, 786) = 5,27</b>; <b>p &lt; 0,001</b><br>Breusch-Pagan LM: <b>χ²(01) = 107,90</b>; <b>p &lt; 0,001</b></div></div>
+<div class="step" style="--cs:#3d7536"><div class="num">2</div><h3>Fixos ou aleatórios?</h3><p>Os efeitos aleatórios exigem que as diferenças entre países não estejam ligadas às variáveis. Os testes rejeitam essa hipótese.</p><div class="t">Hausman: <b>χ²(13) = 34,59</b>; <b>p = 0,001</b> (indicativo: matriz não definida positiva)<br>Mundlak (versão robusta, decisivo): <b>χ²(10) = 210,62</b>; <b>p &lt; 0,001</b></div></div>
+<div class="step" style="--cs:#b35900"><div class="num">3</div><h3>Efeitos fixos + i.t</h3><p>Modelo final: efeitos fixos de país, uma dummy por trimestre e erros cluster por país.</p><div class="t">Efeitos temporais conjuntos: <b>F(51, 786) = 4,76</b>; <b>p &lt; 0,001</b> (teste não robusto)</div></div>
+</div>
+<h3 class="sec">A equação estimada</h3>
+<div class="eq">z<sub>phab,it</sub> = α<sub>i</sub> + λ<sub>t</sub> + β<sub>1</sub> z<sub>PIB,i,t−1</sub> + β<sub>2</sub> z<sub>Δdesemp,i,t−6</sub> + … + β<sub>10</sub> z<sub>Δlicenças,i,t−6</sub> + ε<sub>it</sub></div>
+<p class="note">α<sub>i</sub>: efeito fixo do país i · λ<sub>t</sub>: efeito do trimestre t · z: variável padronizada (média 0, desvio-padrão 1), para os coeficientes serem comparáveis entre si.</p>
+<h3 class="sec">Verificação dos pressupostos</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Teste</th><th>Resultado</th><th>O que significa</th></tr></thead><tbody id="diag"></tbody></table></div>
+<details><summary>Ver os resíduos do modelo M3 (gráficos do Stata)</summary><div class="gal"><figure><img src="hist_residuos.png" alt="Histograma dos resíduos do modelo M3 com curva normal" loading="lazy"><figcaption>Resíduos e curva normal</figcaption></figure><figure><img src="qnorm_residuos.png" alt="Gráfico quantil-quantil dos resíduos face à normal" loading="lazy"><figcaption>Quantis dos resíduos face à normal: as caudas afastam-se da reta</figcaption></figure></div></details>
+<div class="pn"><a href="#dados">← Dados</a><a class="nx" href="#modelos">Modelos →</a></div>
+</div></div>
+</section>
+
+<!-- MODELOS -->
+<section class="view" id="modelos" style="--cs:#b35900;--c:var(--or)" hidden>
+<div class="shead band ph" style="--img:url(fotos/gruas.webp);--pos:center 35%"><div class="wrap"><h2>Só o crescimento do PIB é significativo, e o efeito quase não muda de modelo para modelo</h2><small>Modelos</small><span class="loc">Gruas em Houthavens, Amesterdão: a oferta de habitação a ser construída</span></div></div>
+<div class="band"><div class="wrap">
+<p class="lead">Fomos acrescentando famílias de variáveis: primeiro só a procura (M1), depois os financeiros (M2), depois a oferta (M3). Troque de modelo e veja os pontos deslizarem; toque ou passe o rato numa linha para ver o erro-padrão e o intervalo. Se a barra não toca na linha do zero, o efeito é significativo a 5%.</p>
+<div class="btns" id="mBtns" role="group" aria-label="Escolher modelo"></div>
+<div id="mView"><div class="coef" id="mChart"></div><div class="axis" id="mAxis"></div></div>
+<div class="scroll" id="mTable" tabindex="0" role="region" aria-label="Tabela de regressão dos modelos" hidden></div>
+<div class="out" id="mOut"></div>
+<p class="note" id="mNote"></p>
+<div class="legend" id="mLeg"></div>
+<details><summary>Nota técnica</summary><p class="note">Variáveis em z-scores: um coeficiente de 0,209 quer dizer que +1 desvio-padrão no crescimento do PIB do trimestre anterior está associado a +0,209 desvios-padrão no crescimento dos preços. Erros-padrão cluster por país (17 clusters); intervalos com t(16) nos efeitos fixos e com a normal nos efeitos aleatórios. Os efeitos aleatórios são só análise complementar, para testar os grupos de países, porque o Hausman e o Mundlak os rejeitam.</p></details>
+<div class="pn"><a href="#metodo">← Método</a><a class="nx" href="#robustez">Robustez →</a></div>
+</div></div>
+</section>
+
+<!-- ROBUSTEZ -->
+<section class="view" id="robustez" style="--cs:#8a6430;--c:var(--och)" hidden>
+<div class="shead band ph" style="--img:url(fotos/roma.webp);--pos:center 40%"><div class="wrap"><h2>O PIB resiste às alternativas; salários, crédito e inflação só aparecem sem efeitos temporais</h2><small>Robustez</small><span class="loc">Roma, Itália: com a Finlândia, um dos dois países em que os preços quase não cresceram (−0,08% por trimestre)</span></div></div>
+<div class="band"><div class="wrap">
+<p class="lead">Um bom resultado não deve depender de escolhas de pormenor. Mudámos a forma de controlar o tempo e o número de trimestres de desfasamento. O PIB ficou nos 0,21 nas três formas de controlar o tempo e é significativo com 1 a 7 trimestres de desfasamento (aos 8 já não).</p>
+<h3>Três formas de controlar o tempo (modelo completo)</h3>
+<div class="btns" id="rBtns" role="group" aria-label="Escolher controlo do tempo"></div>
+<div id="rView"><div class="coef" id="rChart"></div><div class="axis" id="rAxis"></div></div>
+<div class="scroll" id="rTable" tabindex="0" role="region" aria-label="Tabela de regressão da robustez" hidden></div>
+<div class="out" id="rOut"></div>
+<p class="note" id="rNote"></p>
+<div class="legend" id="rLeg"></div>
+<div class="card" style="margin-top:18px"><b>Porque é que salários, crédito e inflação "aparecem" sem efeitos temporais?</b><p style="margin:6px 0 0">Sem efeitos temporais, o modelo vê que em 2022 a inflação subiu em todo o lado e os preços abrandaram em todo o lado, e atribui isso à inflação. Com efeitos temporais, essa coincidência comum deixa de contar: só conta se os países com mais inflação do que os outros tiveram preços diferentes. Aí o efeito desaparece. Estas variáveis andam com os preços ao nível europeu, mas não explicam as diferenças entre países. A sazonalidade também se confirma: face ao 1.º trimestre, os preços sobem mais no 2.º (+0,36 d.p.; p = 0,03) e menos no 4.º (−0,43 d.p.; p = 0,001).</p></div>
+<h3 class="sec">Quantos trimestres demora o efeito?</h3>
+<p>O M3 foi repetido com o PIB, a inflação e a população desfasados de 1 a 8 trimestres, numa amostra comum (N = 830). Toque ou passe o rato numa coluna para ver o coeficiente e o intervalo.</p>
+<div class="btns" id="lBtns" role="group" aria-label="Escolher variável"></div>
+<div class="lag" id="lag"></div>
+<p class="cap" style="text-align:center">Trimestres de desfasamento · ponto: coeficiente · barra: intervalo de confiança a 95%</p>
+<p class="note" id="lNote"></p>
+<div class="pn"><a href="#modelos">← Modelos</a><a class="nx" href="#conclusoes">Conclusões →</a></div>
+</div></div>
+</section>
+
+<!-- CONCLUSÕES -->
+<section class="view" id="conclusoes" style="--cs:#382733;--c:light-dark(#382733,#d9ccd3)" hidden>
+<div class="shead band ph" style="--img:url(fotos/copenhaga.webp);--pos:center 30%"><div class="wrap"><h2>A procura, através do PIB, é o determinante mais sólido; finanças e oferta não mostram evidência de efeito</h2><small>Conclusões</small><span class="loc">Nyhavn, Copenhaga</span></div></div>
+<div class="band"><div class="wrap">
+<div class="grid3">
+<div class="card" style="--k:var(--or)"><span class="verdict">Procura: sim, via PIB</span><p>O PIB tem uma associação positiva e estável nos três modelos e nas formas alternativas de controlar o tempo, e é significativo com 1 a 7 trimestres de desfasamento. O desemprego tem o sinal esperado, mas só é significativo a 10% no M1. Salários, população e inflação não são significativos.</p></div>
+<div class="card" style="--k:var(--mut)"><span class="verdict">Financeiros: sem evidência</span><p>Juro (negativo) e crédito (positivo) têm os sinais esperados, mas não são significativos. Acrescentá-los quase não muda o R² within (de 0,315 para 0,318).</p></div>
+<div class="card" style="--k:var(--mut)"><span class="verdict">Oferta: sem evidência</span><p>Nenhuma das três variáveis de construção é significativa. O artigo base também encontrou efeitos fracos da oferta: só os custos, a 10%.</p></div>
+</div>
+<blockquote>Um aumento de um desvio-padrão no crescimento do PIB do trimestre anterior está associado a um aumento de 0,21 desvios-padrão na taxa de variação dos preços da habitação, mantendo constantes as restantes variáveis, os efeitos de país e os choques comuns.</blockquote>
+<p class="note">Associação estatística, não causalidade. Para as variáveis não significativas dizemos "não se encontra evidência estatística de efeito", nunca "não tem efeito".</p>
+<h3 class="sec">O nosso resultado face ao artigo base</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Variável</th><th>Sinal esperado</th><th>Artigo base</th><th class="n">Nosso M3</th><th>Confirma a hipótese?</th></tr></thead><tbody id="cmp"></tbody></table></div>
+<p class="note">Os nossos resultados são mais fracos do que os do artigo sobretudo porque controlamos os choques comuns com uma dummy por trimestre (ver Robustez). Também diferem a amostra e o período (17 países, 2012–2025), a variável dependente (taxa de variação, e não diferença do índice) e a ausência do índice de desenvolvimento financeiro, retirado por falta de dados.</p>
+<div class="grid2 sec">
+<div><h3>O que isto significa para a gestão</h3><ul class="lst">
+<li><b>Bancos:</b> o crescimento do PIB de cada país está associado aos preços nos trimestres seguintes; pode servir de indicador na monitorização do risco das garantias do crédito à habitação.</li>
+<li><b>Promotores e investidores:</b> grande parte da evolução dos preços é comum aos países europeus e os indicadores da construção não se revelaram associados aos preços no curto prazo; o planeamento deve acompanhar sobretudo o contexto macroeconómico.</li>
+<li><b>Política de habitação:</b> não há evidência de que mais licenças ou mais produção travem os preços no curto prazo. Isto não mostra que a oferta seja irrelevante: os efeitos, se existirem, podem surgir num horizonte mais longo.</li></ul></div>
+<div><h3>Limitações</h3><ul class="lst">
+<li>Associação, não causalidade: os desfasamentos reduzem, mas não eliminam, a endogeneidade.</li>
+<li>Há dependência entre países (Pesaran CD) e os erros cluster não são robustos a ela.</li>
+<li>Dados de construção só até 2023; o índice de desenvolvimento financeiro foi retirado por falta de dados.</li>
+<li>A crise de 2008 fica fora da amostra e a Covid não é estudada: fica absorvida pelos efeitos temporais.</li>
+<li>Só 17 clusters e resíduos não normais: os erros-padrão e os valores-p são aproximados.</li></ul></div>
+</div>
+<h3 class="sec">Os países por detrás dos números</h3>
+<p>Cinco cidades da amostra, do país onde os preços mais cresceram a um dos que quase não mexeram, e um estaleiro que lembra o lado da oferta.</p>
+<div class="mosaic">
+<figure><img src="fotos/budapeste.webp" alt="O Danúbio em Budapeste ao anoitecer, com o Parlamento" loading="lazy"><figcaption><b>Hungria</b>+2,65% por trimestre · 1.º lugar</figcaption></figure>
+<figure><img src="fotos/praga.webp" alt="Telhados de Praga vistos da torre de Petřín" loading="lazy"><figcaption><b>Chéquia</b>+1,83% por trimestre · 4.º lugar</figcaption></figure>
+<figure><img src="fotos/amesterdao.webp" alt="Casas estreitas ao longo de um canal em Amesterdão" loading="lazy"><figcaption><b>Países Baixos</b>+1,42% por trimestre · 7.º lugar</figcaption></figure>
+<figure><img src="fotos/copenhaga.webp" alt="Fachadas coloridas de Nyhavn, em Copenhaga" loading="lazy"><figcaption><b>Dinamarca</b>+1,08% por trimestre · 11.º lugar</figcaption></figure>
+<figure><img src="fotos/gruas.webp" alt="Gruas de construção num novo bairro residencial em Amesterdão" loading="lazy"><figcaption><b>Amesterdão · oferta</b>construção nova: sem evidência de efeito nos preços</figcaption></figure>
+<figure><img src="fotos/roma.webp" alt="Telhados e cúpulas de Roma" loading="lazy"><figcaption><b>Itália</b>−0,08% por trimestre · 17.º lugar</figcaption></figure>
+</div>
+<div class="pn"><a href="#robustez">← Robustez</a><a class="nx" href="#inicio">Voltar ao início</a></div>
+</div></div>
+</section>
+</main>
+
+<footer class="band">
+<div class="wrap">
+<div><p><b>Determinantes dos preços da habitação em 17 países europeus</b></p>
+<p>Trabalho de grupo de Métodos Analíticos em Gestão · Mestrado em Gestão, Universidade de Aveiro · 2026/2027</p>
+<p>Beatriz, Gabriel, Mara, Margarida e Miriam</p></div>
+<div><p>Estimação em Stata (StataNow 19.5), com a base de dados fornecida na unidade curricular.</p>
+<p>Referência principal: Melecky, A. e Paksi, D. (2024). <i>Empirica</i>, 51(3), 731–753.</p></div>
+</div>
+</footer>
+<div id="tip" aria-hidden="true" hidden></div>
+<script src="dados.js"></script>
+<script src="mapa.js"></script>
+<script>
+{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+const f=(v,d=3)=>(v<0&&Math.abs(v)>=.5*10**-d?'−':'')+Math.abs(v).toFixed(d).replace('.',',');
+const qn=q=>q.replace('Q','T');
+const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+
+// ---------- tooltip ----------
+const tip=$('#tip');
+const showTip=(e,html)=>{tip.innerHTML=html;tip.hidden=false;const r=tip.getBoundingClientRect(),up=e.pointerType&&e.pointerType!=='mouse';let x=e.clientX+14,y=up?e.clientY-r.height-28:e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px'};
+const hideTip=()=>{tip.hidden=true};
+const clearHl=()=>{hideTip();document.querySelectorAll('svg.hl').forEach(x=>x.classList.remove('hl'));document.querySelectorAll('.cross').forEach(c=>c.setAttribute('visibility','hidden'));document.querySelectorAll('.hd').forEach(g=>g.innerHTML='')};
+addEventListener('scroll',clearHl,{passive:true});
+const hover=(el,fn,leave)=>{el.addEventListener('pointermove',fn);el.addEventListener('pointerdown',fn);el.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;hideTip();leave&&leave()})};
+
+// ---------- dados ----------
+const EN=D.paises;
+const PT={Austria:["Áustria","AT","e"],Bulgaria:["Bulgária","BG","c"],Cyprus:["Chipre","CY","e"],Czechia:["Chéquia","CZ","c"],Denmark:["Dinamarca","DK","o"],Finland:["Finlândia","FI","e"],Germany:["Alemanha","DE","e"],Hungary:["Hungria","HU","c"],Italy:["Itália","IT","e"],Latvia:["Letónia","LV","b"],Lithuania:["Lituânia","LT","b"],Netherlands:["Países Baixos","NL","e"],Portugal:["Portugal","PT","e"],Romania:["Roménia","RO","c"],Slovenia:["Eslovénia","SI","b"],Spain:["Espanha","ES","e"],Sweden:["Suécia","SE","o"]};
+const GN={e:"Área Euro",c:"Europa Central e de Leste",b:"Área Euro e Europa Central e de Leste",o:"Nenhum dos dois grupos"};
+const GC={e:"var(--blue)",c:"var(--green)",b:"var(--pur)",o:"var(--och)"};
+const NQ=D.q.length,NC=EN.length,R=D.rows;
+const COLS=["Preços da habitação (%)","Crescimento do PIB (t−1)","Var. do desemprego (t−6)","Crescimento dos salários (t−6)","Crescimento da população (t−1)","Inflação (t−1)","Var. do juro LP (t−6)","Var. do crédito (t−6)","Var. dos custos de construção (t−6)","Var. da produção na construção (t−6)","Var. das licenças (t−6)"];
+const SH=["Preços","PIB","Desemp.","Salários","Pop.","Inflação","Juro","Crédito","Custos","Produção","Licenças"];
+const col=j=>R.map(r=>r[2+j]);
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1))};
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+// séries por país e média
+const SER=Array.from({length:NC},()=>Array(NQ).fill(null));R.forEach(r=>{SER[r[0]][r[1]]=r[2]});
+const AVG=Array.from({length:NQ},(_,t)=>{const v=SER.map(s=>s[t]).filter(x=>x!==null);return mean(v)});
+const CM=SER.map(s=>{const v=s.filter(x=>x!==null);return{m:mean(v),n:v.length,sd:sd(v),mn:Math.min(...v),mx:Math.max(...v),imx:s.indexOf(Math.max(...v)),imn:s.indexOf(Math.min(...v))}});
+const ORDER=[...Array(NC).keys()].sort((a,b)=>CM[b].m-CM[a].m);
+const nm=i=>PT[EN[i]][0],cd=i=>PT[EN[i]][1],gp=i=>PT[EN[i]][2];
+
+// ---------- gráfico de linhas reutilizável ----------
+const lineChart=(svg,getS,o={})=>{let first=true;const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const S=getS();const vals=S.flatMap(s=>s.v.filter(x=>x!==null));
+const lo=Math.floor(Math.min(-1,...vals)),hi=Math.ceil(Math.max(2,...vals));const L=36,Rr=W<520?12:16,T=14,B=26;
+const x=i=>L+i*(W-L-Rr)/(NQ-1),y=v=>T+(hi-v)*(H-T-B)/(hi-lo);const step=hi-lo>8?4:2;
+let s='';for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="${o.dark?'#fff':'var(--line)'}" stroke-opacity="${o.dark?(v?.12:.45):1}" ${v===0&&!o.dark?'style="stroke:var(--mut)"':''}/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" ${o.dark?'':'fill="var(--mut)"'}>${f(v,0)}</text>`;
+D.q.forEach((q,i)=>{if(q.endsWith('Q1')&&(+q.slice(0,4))%(W<520?4:2)===1)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" ${o.dark?'':'fill="var(--mut)"'}>${q.slice(0,4)}</text>`});
+S.forEach((se,k)=>{let d='',pen=false;se.v.forEach((v,i)=>{if(v===null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);pen=true});
+if(se.area)s+=`<path d="M${x(0)},${y(0)}${d.replace(/^M/,'L')}L${x(NQ-1)},${y(0)}Z" fill="${se.c}" fill-opacity=".14"/>`;
+s+=`<path ${first&&!RM&&k===0?'class="draw" pathLength="1"':''} d="${d}" fill="none" stroke="${se.c}" stroke-width="${se.w||2.5}" ${se.dash?'stroke-dasharray="5 5"':''} stroke-linejoin="round"/>`});
+(o.notes||[]).forEach(n=>{const v=S[0].v[n];if(v!==null)s+=`<circle cx="${x(n)}" cy="${y(v)}" r="4.5" fill="${S[0].c}"/><text x="${Math.min(Math.max(x(n),L+50),W-Rr-50)}" y="${v>0?y(v)-10:y(v)+20}" text-anchor="middle" ${o.dark?'':'fill="var(--ink)"'}>${qn(D.q[n])}: ${f(v,2)}%</text>`});
+s+=`<line class="cross" y1="${T}" y2="${H-B}" stroke="${o.dark?'#fff':'var(--ink)'}" stroke-opacity=".5" visibility="hidden"/><g class="hd"></g><rect x="${L}" y="0" width="${W-L-Rr}" height="${H}" fill="transparent"/>`;
+svg.innerHTML=s;first=false;const cross=svg.querySelector('.cross'),hd=svg.querySelector('.hd');
+hover(svg.querySelector('rect'),e=>{const b=svg.getBoundingClientRect();const i=Math.max(0,Math.min(NQ-1,Math.round((e.clientX-b.left-L)/(W-L-Rr)*(NQ-1))));cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('visibility','visible');
+hd.innerHTML=S.map(se=>se.v[i]===null?'':`<circle cx="${x(i)}" cy="${y(se.v[i])}" r="5" fill="${se.c}" stroke="${o.dark?'#382733':'var(--bg)'}" stroke-width="2"/>`).join('');
+showTip(e,`<b>${qn(D.q[i])}</b><br>`+S.map(se=>`${se.n}: <b>${se.v[i]===null?'sem dados':f(se.v[i],2)+'%'}</b>`).join('<br>'))},()=>{cross.setAttribute('visibility','hidden');hd.innerHTML=''})};
+const ro=new ResizeObserver(draw);ro.observe(svg);return draw};
+
+// ---------- INÍCIO ----------
+lineChart($('#heroSvg'),()=>[{n:'Média dos 17 países',c:'#ffa640',v:AVG,area:true}],{dark:true,notes:[35,41]});
+if(!RM)for(const el of document.querySelectorAll('[data-count]')){const to=+el.dataset.count,d=+el.dataset.d,t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/1200),e=1-(1-k)**3;el.textContent=f(to*e,d);if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+// rua de casas
+const GH={e:"#6aaed3",c:"#86c27c",b:"#b293cf",o:"#d9b27a"};
+const st=$('#street');
+const drawStreet=()=>{const W=st.clientWidth,H=st.clientHeight;if(!W)return;const n=NC,gap=W<520?3:8,w=(W-gap*(n-1))/n,base=H-30,top=34,max=CM[ORDER[0]].m,u=(base-top-w*.45)/max;
+let s=`<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#fff" stroke-opacity=".4"/>`;
+ORDER.forEach((c,k)=>{const x=k*(w+gap),h=Math.max(6,CM[c].m*u),roof=w*.42,yb=base-h,col=GH[gp(c)];
+s+=`<g class="house" data-c="${c}" style="--d:${k*40}ms"><rect x="${x}" y="${yb}" width="${w}" height="${h}" fill="${col}" rx="1"/><polygon points="${x-1},${yb+.5} ${x+w/2},${yb-roof} ${x+w+1},${yb+.5}" fill="${col}"/><rect x="${x+w*.38}" y="${base-Math.min(h*.35,w*.5)}" width="${w*.24}" height="${Math.min(h*.35,w*.5)}" fill="#382733" fill-opacity=".55"/>`;
+if(h>w*1.1)for(let yy=yb+w*.25;yy<base-w*.75;yy+=w*.55)s+=`<rect x="${x+w*.2}" y="${yy}" width="${w*.22}" height="${w*.22}" fill="#fff" fill-opacity=".55"/><rect x="${x+w*.58}" y="${yy}" width="${w*.22}" height="${w*.22}" fill="#fff" fill-opacity=".55"/>`;
+s+=`<text x="${x+w/2}" y="${base+18}" text-anchor="middle" font-size="${W<520?11:13}">${cd(c)}</text>`;if(W>=700)s+=`<text x="${x+w/2}" y="${yb-roof-6}" text-anchor="middle" font-size="12">${f(CM[c].m,2)}</text>`;s+='</g>'});
+st.innerHTML=s+`<rect width="${W}" height="${H}" fill="transparent" id="stHit"/>`;
+hover($('#stHit'),e=>{const b=st.getBoundingClientRect();const k=Math.max(0,Math.min(n-1,Math.floor((e.clientX-b.left)/(w+gap))));const c=ORDER[k];showTip(e,`<b>${nm(c)}</b> · ${k+1}.º lugar<br>Crescimento médio: <b>${f(CM[c].m,2)}%</b> por trimestre<br>${GN[gp(c)]}`)})};
+const stRO=new ResizeObserver(drawStreet);stRO.observe(st);
+// cartões dos passos
+const STEPS=[["pergunta","var(--blue)","A pergunta","Dez explicações possíveis em três famílias, 17 países num mapa.","map"],["dados","var(--green)","Os dados","Explore cada país, as distribuições e as correlações.","bars"],["metodo","var(--pur)","O método","Veja o efeito within a acontecer com os dados reais.","scat"],["modelos","var(--or)","Os modelos","Compare M1, M2, M3 e efeitos aleatórios, ou veja a tabela.","coef"],["robustez","var(--och)","A robustez","Outras formas de controlar o tempo e outros desfasamentos.","lag"],["conclusoes","light-dark(#382733,#d9ccd3)","As conclusões","Respostas às três perguntas, gestão e limitações.","check"]];
+const ICON={map:'<g fill="currentColor">'+[[3,0],[4,0],[2,1],[4,1],[1,2],[2,2],[4,2],[3,3],[2,4],[3,4],[4,4],[0,5],[1,5],[3,5],[4,5],[3,6]].map(([a,b])=>`<rect x="${a*13+60}" y="${b*9+2}" width="11" height="7" rx="1.5" opacity="${.35+((a+b)%3)*.25}"/>`).join('')+'</g>',
+bars:'<g fill="currentColor">'+[60,48,44,40,34,30,24,18,10].map((w,i)=>`<rect x="40" y="${i*7+4}" width="${w*2}" height="5" rx="1"/>`).join('')+'</g>',
+scat:'<g fill="currentColor">'+Array.from({length:26},(_,i)=>`<circle cx="${50+i*6+(i*37%11)}" cy="${58-i*1.7+(i*53%15)-7}" r="2.6" opacity=".7"/>`).join('')+'<line x1="45" x2="215" y1="60" y2="12" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/></g>',
+coef:'<g stroke="currentColor" fill="currentColor"><line x1="110" x2="110" y1="2" y2="68" stroke-opacity=".4"/>'+[[150,40],[96,30],[120,36],[104,44],[115,28]].map(([c,w],i)=>`<line x1="${c-w/2}" x2="${c+w/2}" y1="${i*13+8}" y2="${i*13+8}" stroke-width="3"/><circle cx="${c}" cy="${i*13+8}" r="4"/>`).join('')+'</g>',
+lag:'<g stroke="currentColor" fill="currentColor"><line x1="40" x2="220" y1="58" y2="58" stroke-opacity=".4"/>'+[30,24,18,26,22,28,36,46].map((c,i)=>`<line x1="${55+i*21}" x2="${55+i*21}" y1="${c-14}" y2="${c+14}" stroke-width="3"/><circle cx="${55+i*21}" cy="${c}" r="4"/>`).join('')+'</g>',
+check:'<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="130" cy="35" r="28" stroke-opacity=".35"/><path d="M116 36l10 10 20-22"/></g>'};
+$('#steps').innerHTML=STEPS.map((s,i)=>`<a class="card" href="#${s[0]}" style="--c:${s[1]};color:${s[1]}"><svg viewBox="0 0 260 70" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${ICON[s[4]]}</svg><h3>${i+1}. ${s[2]}</h3><p>${s[3]}</p></a>`).join('');
+
+// ---------- PERGUNTA: mapa ----------
+let mapMode='g';const mp=$('#map');
+const seqCol=v=>{const t=Math.max(0,Math.min(1,(v+.1)/2.8));return `color-mix(in srgb, var(--or) ${Math.round(15+t*85)}%, var(--surf))`};
+const CI=Object.fromEntries(EN.map((e,i)=>[cd(i),i]));
+mp.setAttribute('viewBox',`0 0 ${MAPA.w} ${MAPA.h}`);
+const drawMap=()=>{let s=`<path d="${MAPA.o}" fill="var(--surf)" stroke="var(--line)" stroke-width="1.2"/>`;
+MAPA.p.forEach(c=>{const i=CI[c.c];s+=`<path class="tile cty" data-i="${i}" d="${c.d}" fill="${mapMode==='g'?GC[gp(i)]:seqCol(CM[i].m)}" stroke="var(--bg)" stroke-width="1.5"/>`});
+MAPA.p.forEach(c=>{const i=CI[c.c],dark=mapMode==='g'||CM[i].m>1.3;s+=`<text x="${c.x}" y="${c.y+9}" text-anchor="middle" font-size="27" font-weight="700" pointer-events="none" fill="${dark?'#fff':'var(--ink)'}" stroke="${dark?'rgba(0,0,0,.35)':'none'}" stroke-width="3" paint-order="stroke">${c.c}</text>`});
+mp.innerHTML=s;mp.querySelectorAll('.cty').forEach(g=>{const i=+g.dataset.i;hover(g,e=>showTip(e,`<b>${nm(i)}</b><br>${GN[gp(i)]}<br>Crescimento médio: <b>${f(CM[i].m,2)}%</b> por trimestre (${ORDER.indexOf(i)+1}.º lugar)<br>${CM[i].n} trimestres na amostra`));g.addEventListener('pointerdown',e=>{g._t=e.pointerType});g.addEventListener('click',()=>{if(g._t&&g._t!=='mouse'&&mp._arm!==i){mp._arm=i;return}selC(i);location.hash='#dados'})})};
+drawMap();
+const mapLeg=()=>{$('#mapLeg').innerHTML=mapMode==='g'?Object.keys(GN).map(k=>`<span><i style="background:${GC[k]}"></i>${GN[k]}</span>`).join('')+'<span>Letónia e Lituânia aderiram ao euro em 2014 e 2015</span>':`<span><i style="background:${seqCol(0)}"></i>perto de 0%</span><span><i style="background:${seqCol(1.3)}"></i>cerca de 1,3%</span><span><i style="background:${seqCol(2.6)}"></i>2,6% ou mais</span>`};mapLeg();
+$('#mapBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mapMode=b.dataset.m;$('#mapBtns').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));mapLeg();drawMap()});
+const VT=[["Crescimento do PIB real","Procura","taxa de variação (%)","t−1",["+","p"],"Positivo, significativo"],["Taxa de desemprego","Procura","variação (p.p.)","t−6",["−","m"],"Negativo, significativo"],["Salários","Procura","variação homóloga (%)","t−6",["+","p"],"Positivo, só a 10%"],["População","Procura","variação homóloga (%)","t−1",["+","p"],"Positivo, significativo"],["Inflação (IHPC)","Procura","taxa (%)","t−1",["−","m"],"Negativo, significativo"],["Juro de longo prazo","Financeiro","variação (p.p.)","t−6",["−","m"],"Negativo, significativo"],["Crédito às famílias (% do PIB)","Financeiro","variação (p.p.)","t−6",["+","p"],"Positivo, só a 10%"],["Custos de construção","Oferta","variação do índice","t−6",["+","p"],"Positivo, só a 10%"],["Produção na construção","Oferta","variação do índice","t−6",["−","m"],"Não significativo"],["Licenças de construção","Oferta","variação do índice","t−6",["−","m"],"Não significativo"]];
+$('#vtab').innerHTML=VT.map(r=>`<tr><td data-l="Variável"><b>${r[0]}</b></td><td data-l="Família">${r[1]}</td><td data-l="Transformação">${r[2]}</td><td data-l="Desfas.">${r[3]}</td><td data-l="Sinal esperado"><span class="sign ${r[4][1]}">${r[4][0]}</span></td><td data-l="Artigo base">${r[5]}</td></tr>`).join('');
+
+// ---------- DADOS ----------
+const cSel=$('#cSel'),cSel2=$('#cSel2');const byName=[...Array(NC).keys()].sort((a,b)=>nm(a).localeCompare(nm(b),'pt'));
+cSel.innerHTML=byName.map(i=>`<option value="${i}">${nm(i)}</option>`).join('');cSel2.innerHTML='<option value="-1">nenhum</option>'+byName.map(i=>`<option value="${i}">${nm(i)}</option>`).join('');
+let C1=EN.indexOf('Portugal'),C2=-1;cSel.value=C1;
+const drawCL=lineChart($('#cLine'),()=>{const s=[{n:nm(C1),c:'var(--or)',v:SER[C1],w:3}];if(C2>=0&&C2!==C1)s.push({n:nm(C2),c:'var(--blue)',v:SER[C2],w:2.5});s.push({n:'Média dos 17',c:'var(--mut)',v:AVG,w:2,dash:true});$('#cLeg').innerHTML=s.map(x=>`<span><i style="background:${x.c}"></i>${x.n}${x.dash?' (tracejado)':''}</span>`).join('');return s});
+const cStats=()=>{const m=CM[C1],rank=ORDER.indexOf(C1)+1;$('#cStats').innerHTML=[[f(m.m,2)+'%','média por trimestre'],[rank+'.º','lugar entre 17'],[f(m.sd,2),'desvio-padrão'],[f(m.mx,1)+'%','máximo, '+qn(D.q[m.imx])],[f(m.mn,1)+'%','mínimo, '+qn(D.q[m.imn])],[m.n,'trimestres na amostra']].map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+document.querySelectorAll('#bars .bar').forEach(b=>b.classList.toggle('sel',+b.dataset.c===C1))};
+const selC=i=>{C1=i;cSel.value=i;drawCL();cStats()};
+cSel.addEventListener('change',()=>selC(+cSel.value));cSel2.addEventListener('change',()=>{C2=+cSel2.value;drawCL()});
+const bx=v=>(v+0.4)/3.1*100,barsEl=$('#bars');
+barsEl.innerHTML=ORDER.map(c=>{const z=bx(0),x=bx(CM[c].m);return `<div class="bar" data-c="${c}" style="--k:${GC[gp(c)]}"><span>${nm(c)}</span><div class="tr"><i style="left:${Math.min(z,x)}%;width:${Math.max(Math.abs(x-z),.6)}%;${CM[c].m<0?'transform-origin:right':''}"></i><span class="z" style="left:${z}%"></span></div><span class="v">${f(CM[c].m,2)}</span></div>`}).join('');
+barsEl.querySelectorAll('.bar').forEach(b=>{const c=+b.dataset.c;hover(b,e=>showTip(e,`<b>${nm(c)}</b><br>Média: <b>${f(CM[c].m,2)}%</b> · d.p. ${f(CM[c].sd,2)}<br>Mín. ${f(CM[c].mn,1)}% · máx. ${f(CM[c].mx,1)}%<br>${CM[c].n} trimestres · ${GN[gp(c)]}`));b.addEventListener('click',()=>{selC(c);$('#cLine').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})})});
+cStats();
+// histograma
+const hSel=$('#hSel');hSel.innerHTML=COLS.map((c,j)=>`<option value="${j}">${c}</option>`).join('');let HV=0;const hs=$('#hist');
+const drawHist=()=>{const W=hs.clientWidth,H=hs.clientHeight;if(!W)return;const a=col(HV),n=a.length,m=mean(a),s=sd(a);const lo=Math.min(...a),hi=Math.max(...a),nb=28,bw=(hi-lo)/nb;const cnt=Array(nb).fill(0);a.forEach(v=>cnt[Math.min(nb-1,Math.floor((v-lo)/bw))]++);
+const L=34,Rr=8,T=10,B=26,mx=Math.max(...cnt),x=v=>L+(v-lo)/(hi-lo)*(W-L-Rr),y=c=>T+(1-c/mx)*(H-T-B);
+let g='';[0,.5,1].forEach(k=>{const c=Math.round(mx*k);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(c)}" y2="${y(c)}" stroke="var(--line)"/><text x="${L-6}" y="${y(c)+4}" text-anchor="end" fill="var(--mut)">${c}</text>`});
+cnt.forEach((c,k)=>{g+=`<rect class="hb" data-k="${k}" x="${x(lo+k*bw)+1}" y="${y(c)}" width="${Math.max(1,x(lo+bw)-x(lo)-2)}" height="${y(0)-y(c)}" fill="var(--green)" rx="1"/>`});
+let pth='';for(let k=0;k<=80;k++){const v=lo+(hi-lo)*k/80,dens=n*bw*Math.exp(-((v-m)**2)/(2*s*s))/(s*Math.sqrt(2*Math.PI));pth+=(k?'L':'M')+x(v).toFixed(1)+','+y(dens).toFixed(1)}
+g+=`<path d="${pth}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-opacity=".7"/>`;
+[lo,(lo+hi)/2,hi].forEach(v=>{g+=`<text x="${x(v)}" y="${H-6}" text-anchor="middle" fill="var(--mut)">${f(v,1)}</text>`});
+hs.innerHTML=g;hs.querySelectorAll('.hb').forEach(r=>{const k=+r.dataset.k;hover(r,e=>{showTip(e,`De <b>${f(lo+k*bw,2)}</b> a <b>${f(lo+(k+1)*bw,2)}</b><br>${cnt[k]} observações (${f(cnt[k]/n*100,1)}%)`)})});
+// estatísticas com within/between
+const cmv=Array(NC).fill(0),cn=Array(NC).fill(0);R.forEach(r=>{cmv[r[0]]+=r[2+HV];cn[r[0]]++});const mi=cmv.map((v,i)=>v/cn[i]);const wi=R.map(r=>r[2+HV]-mi[r[0]]+m);
+$('#hStats').innerHTML=[[f(m,2),'média'],[f(med(a),2),'mediana'],[f(s,2),'desvio-padrão'],[f(sd(wi),2),'d.p. within'],[f(sd(mi),2),'d.p. between']].map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')};
+const hRO=new ResizeObserver(drawHist);hRO.observe(hs);hSel.addEventListener('change',()=>{HV=+hSel.value;drawHist()});
+// correlações
+const CORR=(()=>{const cols=COLS.map((_,j)=>col(j)),ms=cols.map(mean),ss=cols.map(sd),n=R.length;return cols.map((a,i)=>cols.map((b,j)=>{let c=0;for(let k=0;k<n;k++)c+=(a[k]-ms[i])*(b[k]-ms[j]);return c/(n-1)/ss[i]/ss[j]}))})();
+const ht=$('#heat');
+const drawHeat=()=>{const W=ht.clientWidth,H=ht.clientHeight;if(!W)return;const n=11,L=W<520?62:78,T=8,B=W<520?62:72,sz=Math.min((W-L-6)/n,(H-T-B)/n);let s='';
+for(let i=0;i<n;i++){s+=`<text x="${L-6}" y="${T+i*sz+sz/2+4}" text-anchor="end" fill="var(--ink)" font-size="${W<520?11:13}">${SH[i]}</text>`;s+=`<text transform="translate(${L+i*sz+sz/2+4},${T+n*sz+8}) rotate(-50)" text-anchor="end" fill="var(--ink)" font-size="${W<520?11:13}">${SH[i]}</text>`;
+for(let j=0;j<=i;j++){const r=CORR[i][j],a=i===j?.08:Math.min(1,Math.abs(r)/.45);s+=`<rect class="hc" data-i="${i}" data-j="${j}" x="${L+j*sz+1}" y="${T+i*sz+1}" width="${sz-2}" height="${sz-2}" rx="3" fill="${i===j?'var(--line)':r<0?'var(--blue)':'var(--or)'}" fill-opacity="${i===j?1:(.12+a*.88).toFixed(2)}"/>`;if(sz>=24&&i!==j&&Math.abs(r)>=.1)s+=`<text x="${L+j*sz+sz/2}" y="${T+i*sz+sz/2+(sz<40?3:4)}" text-anchor="middle" font-size="${sz<40?10:12}" pointer-events="none" fill="${Math.abs(r)>.25?'#fff':'var(--ink)'}">${f(r,2)}</text>`}}
+ht.innerHTML=s;ht.querySelectorAll('.hc').forEach(c=>{const i=+c.dataset.i,j=+c.dataset.j;hover(c,e=>showTip(e,i===j?`<b>${COLS[i]}</b>`:`<b>${COLS[i]}</b><br>e <b>${COLS[j]}</b><br>correlação: <b>${f(CORR[i][j],3)}</b>`))})};
+const htRO=new ResizeObserver(drawHeat);htRO.observe(ht);
+if(!RM&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.remove('pre');io.unobserve(e.target)}},{threshold:.2});io.observe(barsEl)}else barsEl.classList.remove('pre');
+
+// ---------- MÉTODO: dispersão within ----------
+const sv=$('#scat');let SV=0,SS=0;
+const prep=j=>{const xs=R.map(r=>r[3+j]),ys=R.map(r=>r[2]);const two=a=>{const mi=Array(NC).fill(0),ni=Array(NC).fill(0),mt=Array(NQ).fill(0),nt=Array(NQ).fill(0);R.forEach((r,k)=>{mi[r[0]]+=a[k];ni[r[0]]++;mt[r[1]]+=a[k];nt[r[1]]++});const g=mean(a);const one=a.map((v,k)=>v-mi[R[k][0]]/ni[R[k][0]]);return[a,one,a.map((v,k)=>v-mi[R[k][0]]/ni[R[k][0]]-mt[R[k][1]]/nt[R[k][1]]+g)]};return{X:two(xs),Y:two(ys)}};
+let SD=prep(0);
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(p*(s.length-1))]};
+const ols=(x,y)=>{const mx=mean(x),my=mean(y);let sxy=0,sxx=0,syy=0;x.forEach((v,k)=>{sxy+=(v-mx)*(y[k]-my);sxx+=(v-mx)**2;syy+=(y[k]-my)**2});return{b:sxy/sxx,a:my-sxy/sxx*mx,r:sxy/Math.sqrt(sxx*syy)}};
+let scatBuilt=false,PX=[],PY=[];
+const drawScat=(anim)=>{const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const X=SD.X[SS],Y=SD.Y[SS];const xl=q(X,.005),xh=q(X,.995),yl=q(Y,.005),yh=q(Y,.995);const padx=(xh-xl)*.05,pady=(yh-yl)*.05;
+const L=40,Rr=12,T=12,B=34,x=v=>L+(Math.max(xl-padx,Math.min(xh+padx,v))-xl+padx)/(xh-xl+2*padx)*(W-L-Rr),y=v=>T+(yh+pady-Math.max(yl-pady,Math.min(yh+pady,v)))/(yh-yl+2*pady)*(H-T-B);
+if(!scatBuilt){sv.innerHTML=`<g class="ax"></g><g class="pts">${R.map((r,k)=>`<circle r="3.6" cx="0" cy="0" class="k${r[0]}" fill="var(--pur)" fill-opacity=".55"/>`).join('')}</g><line class="fit" stroke="var(--or)" stroke-width="3" stroke-dasharray="7 5"/><text class="ft" fill="var(--or)" font-weight="700"></text><rect class="hit" fill="transparent"/>`;scatBuilt=true;
+hover(sv.querySelector('.hit'),e=>{const b=sv.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let best=-1,bd=400;PX.forEach((px,k)=>{const d=(px-mx)**2+(PY[k]-my)**2;if(d<bd){bd=d;best=k}});
+if(best<0){hideTip();sv.classList.remove('hl');return}const r=R[best],c=r[0];sv.classList.add('hl');sv.querySelectorAll('.pts circle').forEach(p=>p.classList.toggle('on',p.classList.contains('k'+c)));
+showTip(e,`<b>${nm(c)}</b>, ${qn(D.q[r[1]])}<br>Preços: <b>${f(SD.Y[SS][best],2)}</b><br>${COLS[1+SV].replace(/ \(.*/,'')}: <b>${f(SD.X[SS][best],2)}</b>${SS?'<br><span style="opacity:.8">(desvio face às médias)</span>':''}`)},()=>sv.classList.remove('hl'))}
+if(!anim){sv.classList.add('noanim');requestAnimationFrame(()=>requestAnimationFrame(()=>sv.classList.remove('noanim')))}
+const ticks=(lo,hi,nn)=>{const st=Math.pow(10,Math.floor(Math.log10((hi-lo)/nn)));const m=[1,2,5,10].find(k=>(hi-lo)/(st*k)<=nn)*st;const out=[];for(let v=Math.ceil(lo/m)*m;v<=hi;v+=m)out.push(+v.toFixed(6));return out};
+let ax='';ticks(yl-pady,yh+pady,5).forEach(v=>{ax+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${v===0?'style="stroke:var(--mut)"':''}/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" fill="var(--mut)">${f(v,Math.abs(v)<1&&v?1:0)}</text>`});
+ticks(xl-padx,xh+padx,W<520?4:7).forEach(v=>{ax+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H-B}" stroke="var(--line)" ${v===0?'style="stroke:var(--mut)"':''}/><text x="${x(v)}" y="${H-B+16}" text-anchor="middle" fill="var(--mut)">${f(v,Math.abs(v)<1&&v?1:0)}</text>`});
+ax+=`<text x="${W-Rr}" y="${H-4}" text-anchor="end" fill="var(--mut)">${COLS[1+SV]}${SS?' (desvio)':''} →</text><text x="${L+4}" y="${T+12}" fill="var(--mut)">↑ preços (%)${SS?' (desvio)':''}</text>`;
+sv.querySelector('.ax').innerHTML=ax;PX=X.map(x);PY=Y.map(y);
+sv.querySelectorAll('.pts circle').forEach((c,k)=>{c.style.transform=`translate(${PX[k].toFixed(1)}px,${PY[k].toFixed(1)}px)`});
+const o=ols(X,Y),x1=xl-padx,x2=xh+padx,fl=sv.querySelector('.fit');fl.setAttribute('x1',x(x1));fl.setAttribute('x2',x(x2));fl.setAttribute('y1',y(o.a+o.b*x1));fl.setAttribute('y2',y(o.a+o.b*x2));
+const ft=sv.querySelector('.ft');ft.setAttribute('x',W-Rr-4);ft.setAttribute('y',T+14);ft.setAttribute('text-anchor','end');ft.textContent=`correlação ${f(o.r,2)}`;
+const hit=sv.querySelector('.hit');hit.setAttribute('x',L);hit.setAttribute('y',T);hit.setAttribute('width',W-L-Rr);hit.setAttribute('height',H-T-B);
+$('#sNote').textContent=['Cada ponto é um país num trimestre (864 pontos). Nos dados originais, as diferenças de nível entre países misturam-se com a relação que queremos medir.','Cada país foi centrado na sua própria média: só sobra a variação ao longo do tempo dentro de cada país. É isto que os efeitos fixos fazem.','Também se retirou a média de cada trimestre (aproximação aos efeitos temporais): sobra só o que é próprio de cada país em cada trimestre. A linha tracejada é uma reta simples, sem as outras variáveis; o modelo completo dá o coeficiente da página Modelos.'][SS]+' Valores extremos (1% das pontas) ficam encostados à margem. Toque ou passe o rato num ponto para ver o país e todos os seus trimestres.'};
+const scRO=new ResizeObserver(()=>drawScat(false));scRO.observe(sv);
+$('#sBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SS=+b.dataset.s;$('#sBtns').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawScat(true)});
+$('#sVar').addEventListener('change',e=>{SV=+e.target.value;SD=prep(SV);drawScat(true)});
+const DIAG=[["Multicolinearidade (VIF)","médio 1,16; máximo 1,33","ok","Sem problema: muito abaixo do limite de 10."],["Heterocedasticidade entre países (Levene, W0)","10,28; p < 0,001","warn","A variância difere entre países: usamos erros cluster por país."],["Autocorrelação de 1.ª ordem (Wooldridge)","F(1, 16) = 0,03; p = 0,871","ok","Não se rejeita a ausência de autocorrelação."],["Normalidade dos resíduos (assimetria e curtose)","χ²(2) = 114,86; p < 0,001","warn","Resíduos não normais. A normalidade não é necessária para a consistência; a inferência assenta nos erros cluster com 17 países."],["Raiz unitária (Fisher-ADF, 11 variáveis)","todas com p < 0,001","ok","Rejeita-se que todos os painéis tenham raiz unitária: pelo menos parte é estacionária, em todas as variáveis."],["Dependência transversal (Pesaran CD)","−4,506; p < 0,001","warn","Há dependência entre países: fica como limitação."]];
+$('#diag').innerHTML=DIAG.map(r=>`<tr><td data-l="Teste">${r[0]}</td><td data-l="Resultado" class="${r[2]}" style="white-space:nowrap">${r[1]}</td><td data-l="Significado">${r[3]}</td></tr>`).join('');
+
+// ---------- MODELOS e ROBUSTEZ ----------
+const VARS=[["Crescimento do PIB","t−1"],["Var. do desemprego","t−6"],["Crescimento dos salários","t−6"],["Crescimento da população","t−1"],["Inflação","t−1"],["Var. do juro de longo prazo","t−6"],["Var. do crédito às famílias","t−6"],["Var. dos custos de construção","t−6"],["Var. da produção na construção","t−6"],["Var. das licenças","t−6"],["Área Euro","dummy, só RE"],["Europa Central e de Leste","dummy, só RE"]];
+const M3={b:[.209,-.090,.061,.056,.090,-.015,.066,.012,.029,-.038],s:[.075,.059,.051,.087,.104,.031,.076,.054,.026,.091],st:["**","","","","","","","","",""]};
+const MODS={
+m1:{t:"M1 Procura",c:"var(--blue)",b:[.205,-.080,.065,.047,.115],s:[.083,.045,.053,.083,.094],st:["**","*","","",""],k:2.12,o:[["R² within","0,315"],["R² overall","0,312"],["N","864"]],n:"Só os cinco fatores da procura.",fe:1},
+m2:{t:"M2 + Financeiros",c:"var(--green)",b:[.213,-.088,.064,.053,.096,-.016,.063],s:[.076,.056,.053,.084,.102,.030,.070],st:["**","","","","","",""],k:2.12,o:[["R² within","0,318"],["R² overall","0,310"],["N","864"]],n:"Acrescenta o juro de longo prazo e o crédito às famílias.",fe:1},
+m3:{t:"M3 Completo",c:"var(--pur)",...M3,k:2.12,o:[["R² within","0,320"],["R² overall","0,310"],["N","864"]],n:"Acrescenta a oferta (construção). É o modelo principal.",fe:1},
+re:{t:"Efeitos aleatórios",c:"var(--och)",b:[.208,-.093,.058,.050,.119,-.016,.048,.014,.023,-.036,-.090,.184],s:[.076,.058,.048,.061,.099,.030,.076,.053,.026,.090,.112,.134],st:["***","","","","","","","","","","",""],k:1.96,o:[["R² overall","0,325"],["N","864"]],n:"Análise complementar: o M3 em efeitos aleatórios com dummies de grupo. Nem a Área Euro (−0,090) nem a Europa Central e de Leste (+0,184) se distinguem dos outros países. Em modelos separados: −0,119 e +0,215, também não significativos. No artigo base, a dummy da Área Euro também não é significativa (−0,107).",fe:0}};
+const ROB={
+it:{t:"M3: efeitos temporais",c:"var(--pur)",...M3,k:2.12,o:[["R² within","0,320"],["N","864"]],n:"Modelo principal: uma dummy por trimestre controla a sazonalidade e todos os choques comuns.",tm:"Uma por trimestre"},
+q:{t:"M3_Q: só sazonalidade",c:"var(--blue)",b:[.206,-.053,.213,.078,-.126,-.039,.136,.007,.063,-.035],s:[.022,.068,.073,.119,.053,.031,.046,.041,.034,.081],st:["***","","**","","**","","***","","*",""],k:2.12,o:[["R² within","0,196"],["N","864"]],n:"Só dummies do trimestre do ano (T1 a T4): os choques comuns ficam dentro dos efeitos.",tm:"T1 a T4"},
+sem:{t:"M3_SEM: sem tempo",c:"var(--och)",b:[.207,-.031,.218,.079,-.120,-.046,.117,-.005,.073,-.021],s:[.023,.069,.073,.118,.052,.032,.050,.049,.036,.084],st:["***","","***","","**","","**","","*",""],k:2.12,o:[["R² within","0,110"],["N","864"]],n:"Sem qualquer controlo temporal. O R² within cai de 0,320 para 0,110: os choques comuns explicam muito da evolução dos preços.",tm:"Nenhum"}};
+const LO=-0.35,HI=0.5,cx=v=>Math.max(0,Math.min(100,(v-LO)/(HI-LO)*100));
+const pApprox=(b,s,k)=>{const t=Math.abs(b/s);return k>2?(t>2.921?'p < 0,01':t>2.12?'p < 0,05':t>1.746?'p < 0,10':'p ≥ 0,10'):(t>2.576?'p < 0,01':t>1.96?'p < 0,05':t>1.645?'p < 0,10':'p ≥ 0,10')};
+const coefBlock=(pre,set,nRows,start,cmpKeys,cmpLabel)=>{
+const ch=$('#'+pre+'Chart'),view=$('#'+pre+'View'),tab=$('#'+pre+'Table'),out=$('#'+pre+'Out'),note=$('#'+pre+'Note'),bb=$('#'+pre+'Btns'),leg=$('#'+pre+'Leg');
+$('#'+pre+'Axis').innerHTML=`<div></div><div>${[-0.2,0,0.2,0.4].map(t=>`<span style="left:${cx(t)}%">${f(t,1)}</span>`).join('')}</div><div></div>`;
+bb.innerHTML=Object.entries(set).map(([k,m])=>`<button type="button" data-k="${k}" aria-pressed="false">${m.t}</button>`).join('')+`<button type="button" data-k="cmp" aria-pressed="false">${cmpLabel}</button><button type="button" data-k="tab" aria-pressed="false">Tabela</button>`;
+const sigLeg=`<span><i style="background:var(--or)"></i>significativo a 5%</span><span><i style="background:var(--och)"></i>só a 10%</span><span><i style="background:var(--ns)"></i>não significativo</span><span>Ponto: coeficiente · barra: IC a 95%</span>`;
+const single=()=>{ch.innerHTML=VARS.slice(0,nRows).map(v=>`<div class="crow"><span class="cl">${v[0]} <small>(${v[1]})</small></span><div class="ct"><span class="z" style="left:${cx(0)}%"></span><span class="ci"></span><span class="dot"></span></div><span class="cv"></span></div>`).join('')};
+let mode='';
+const show=k=>{bb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===k)));hideTip();
+if(k==='tab'){view.hidden=true;tab.hidden=false;const ks=Object.keys(set);
+let h=`<table class="rtab"><thead><tr><th>Variável</th>${ks.map(q=>`<th>${set[q].t}</th>`).join('')}</tr></thead><tbody>`;
+VARS.slice(0,nRows).forEach((v,i)=>{h+=`<tr><td>${v[0]} (${v[1]})</td>${ks.map(q=>{const m=set[q];return m.b[i]===undefined?'<td></td>':`<td><span class="${m.st[i].length>=2?'sig':''}">${f(m.b[i])}${m.st[i]}</span><br><span class="se">(${f(m.s[i])})</span></td>`}).join('')}</tr>`});
+h+=`<tr class="sep"><td>Observações</td>${ks.map(()=>'<td>864</td>').join('')}</tr><tr><td>Países</td>${ks.map(()=>'<td>17</td>').join('')}</tr>`;
+['R² within','R² overall'].forEach(lbl=>{h+=`<tr><td>${lbl}</td>${ks.map(q=>{const o=set[q].o.find(x=>x[0]===lbl);return `<td>${o?o[1]:''}</td>`}).join('')}</tr>`});
+if(set.m1)h+=`<tr><td>Efeitos de país</td>${ks.map(q=>`<td>${set[q].fe?'Fixos':'Aleatórios'}</td>`).join('')}</tr><tr><td>Efeitos temporais (i.t)</td>${ks.map(()=>'<td>Sim</td>').join('')}</tr>`;else h+=`<tr><td>Controlo do tempo</td>${ks.map(q=>`<td>${set[q].tm}</td>`).join('')}</tr><tr><td>Efeitos de país</td>${ks.map(()=>'<td>Fixos</td>').join('')}</tr>`;
+h+=`<tr><td>Erros-padrão</td>${ks.map(()=>'<td>Cluster por país</td>').join('')}</tr></tbody></table>`;
+tab.innerHTML=h;out.innerHTML='';note.textContent='Erros-padrão cluster por país entre parênteses. *** p < 0,01; ** p < 0,05; * p < 0,10. Variáveis padronizadas (z-scores).';leg.innerHTML='';mode='tab';return}
+view.hidden=false;tab.hidden=true;
+if(k==='cmp'){const ks=cmpKeys;ch.innerHTML=VARS.slice(0,nRows).map((v,i)=>`<div class="crow" data-i="${i}"><span class="cl">${v[0]} <small>(${v[1]})</small></span><div class="ct multi"><span class="z" style="left:${cx(0)}%"></span>${ks.map((q,j)=>{const m=set[q],b=m.b[i];if(b===undefined)return'';const lo=b-m.k*m.s[i],hi=b+m.k*m.s[i];return `<span class="ci" style="top:${6+j*12}px;left:${cx(lo)}%;width:${cx(hi)-cx(lo)}%;background:${m.c}"></span><span class="dot" style="top:${3+j*12}px;left:${cx(b)}%;background:${m.c}"></span>`}).join('')}</div><span class="cv">${ks.map(q=>set[q].b[i]===undefined?'·':f(set[q].b[i],2)+set[q].st[i]).join('<br>')}</span></div>`).join('');
+ch.querySelectorAll('.cv').forEach(c=>c.style.cssText='font-size:12px;line-height:1.15');
+out.innerHTML=ks.map(q=>`<span>${set[q].t}: ${set[q].o[0][0]} <b>${set[q].o[0][1]}</b></span>`).join('');note.textContent='As três versões lado a lado, de cima para baixo pela ordem da legenda.';
+leg.innerHTML=ks.map(q=>`<span><i style="background:${set[q].c}"></i>${set[q].t}</span>`).join('')+'<span>Ponto: coeficiente · barra: IC a 95%</span>';mode='cmp';bindRows(k);return}
+if(mode!=='single'){single();mode='single'}
+const m=set[k],rows=[...ch.children];rows.forEach((r,i)=>{const b=m.b[i];r.className='crow';const ci=r.querySelector('.ci'),dot=r.querySelector('.dot'),cv=r.querySelector('.cv');
+if(b===undefined){r.classList.add('off');cv.textContent='não incluída';return}
+const lo=b-m.k*m.s[i],hi=b+m.k*m.s[i],st=m.st[i];ci.style.left=cx(lo)+'%';ci.style.width=(cx(hi)-cx(lo))+'%';dot.style.left=cx(b)+'%';
+if(st.length>=2)r.classList.add('s5');else if(st==='*')r.classList.add('s10');cv.textContent=f(b)+(st||'')});
+out.innerHTML=m.o.map(o=>`<span>${o[0]} <b>${o[1]}</b></span>`).join('');note.textContent=m.n;leg.innerHTML=sigLeg;bindRows(k)};
+const bindRows=k=>{[...ch.children].forEach((r,i)=>{hover(r,e=>{const ks=k==='cmp'?cmpKeys:[k];const lines=ks.map(q=>{const m=set[q],b=m.b[i];if(b===undefined)return `${m.t}: não incluída`;const lo=b-m.k*m.s[i],hi=b+m.k*m.s[i];return `${ks.length>1?m.t+': ':''}<b>${f(b)}${m.st[i]}</b> (e.p. ${f(m.s[i])})<br>IC 95%: [${f(lo)}; ${f(hi)}] · ${pApprox(b,m.s[i],m.k)}`});showTip(e,`<b>${VARS[i][0]} (${VARS[i][1]})</b><br>`+lines.join('<br>'))})})};
+bb.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});show(start)};
+coefBlock('m',MODS,12,'m3',['m1','m2','m3'],'Comparar M1, M2 e M3');
+coefBlock('r',ROB,10,'it',['it','q','sem'],'Comparar as três');
+
+// desfasamentos
+const LAGS={
+pib:{t:"PIB",d:[[.201,.047,.356],[.247,.080,.414],[.292,.175,.410],[.241,.109,.372],[.263,.126,.400],[.212,.031,.392],[.168,.014,.321],[.096,-.057,.248]],n:"Significativo de 1 a 7 trimestres, com o máximo aos 3 (0,292). O efeito é robusto à escolha do desfasamento."},
+infl:{t:"Inflação",d:[[.097,-.125,.318],[.039,-.186,.264],[-.009,-.195,.176],[-.016,-.189,.157],[.002,-.142,.146],[.063,-.082,.208],[.077,-.107,.260],[.012,-.147,.170]],n:"Nunca é significativa, seja qual for o desfasamento."},
+pop:{t:"População",d:[[.042,-.137,.221],[.013,-.182,.207],[.025,-.174,.224],[.034,-.152,.220],[.053,-.106,.211],[.083,-.053,.219],[.134,.006,.262],[.158,.037,.279]],n:"Só é significativa com 7 e 8 trimestres (0,134 e 0,158): o efeito parece demorar quase dois anos."}};
+const lagEl=$('#lag'),lb=$('#lBtns'),LLO=-0.25,LHI=0.45,ly=v=>(v-LLO)/(LHI-LLO)*100;let LK='pib';
+lagEl.innerHTML=`<div class="yl">${[-0.2,0,0.2,0.4].map(t=>`<span style="bottom:${ly(t)}%">${f(t,1)}</span>`).join('')}</div>`+Array.from({length:8},(_,i)=>`<div class="lcol" data-i="${i}"><div class="lt"><span class="z" style="bottom:${ly(0)}%"></span><span class="ci"></span><span class="dot"></span></div><div class="lx">${i+1}</div></div>`).join('');
+lb.innerHTML=Object.entries(LAGS).map(([k,m])=>`<button type="button" data-k="${k}" aria-pressed="false">${m.t}</button>`).join('');
+const lts=[...lagEl.querySelectorAll('.lt')];
+const showLag=k=>{LK=k;const m=LAGS[k];m.d.forEach((d,i)=>{const t=lts[i];t.classList.toggle('sig',d[1]>0||d[2]<0);t.querySelector('.ci').style.bottom=ly(d[1])+'%';t.querySelector('.ci').style.height=(ly(d[2])-ly(d[1]))+'%';t.querySelector('.dot').style.bottom=ly(d[0])+'%'});
+$('#lNote').textContent=m.n;lb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===k)))};
+lagEl.querySelectorAll('.lcol').forEach(c=>{const i=+c.dataset.i;hover(c,e=>{const d=LAGS[LK].d[i];showTip(e,`<b>${LAGS[LK].t}, ${i+1} trimestre${i?'s':''} de desfasamento</b><br>Coeficiente: <b>${f(d[0])}</b><br>IC 95%: [${f(d[1])}; ${f(d[2])}]<br>${d[1]>0||d[2]<0?'Significativo a 5%':'Não significativo a 5%'}`)})});
+lb.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showLag(b.dataset.k)});showLag('pib');
+
+// comparação com o artigo
+const CMP=[["Crescimento do PIB","+","Positivo, significativo",0],["Var. do desemprego","−","Negativo, significativo",1],["Crescimento dos salários","+","Positivo, só a 10%",2],["Crescimento da população","+","Positivo, significativo",3],["Inflação","−","Negativo, significativo",4],["Var. do juro de longo prazo","−","Negativo, significativo",5],["Var. do crédito às famílias","+","Positivo, só a 10%",6],["Var. dos custos de construção","+","Positivo, só a 10%",7],["Var. da produção na construção","−","Não significativo",8],["Var. das licenças","−","Não significativo",9]];
+const verdict=(i,e)=>{const b=M3.b[i],sig=M3.st[i].length>=2,same=Math.sign(b)===(e==='+'?1:-1);if(sig)return[same?'Sim':'Não (sinal contrário)',same?'ok':'warn'];return[same?'Não (mesmo sinal, n.s.)':'Não (sinal contrário, n.s.)',same?'mid':'warn']};
+$('#cmp').innerHTML=CMP.map(r=>{const v=verdict(r[3],r[1]);return `<tr><td data-l="Variável">${r[0]}</td><td data-l="Sinal esperado">${r[1]}</td><td data-l="Artigo base">${r[2]}</td><td class="n" data-l="Nosso M3">${f(M3.b[r[3]])}${M3.st[r[3]]}</td><td data-l="Confirma a hipótese?" class="${v[1]}">${v[0]}</td></tr>`}).join('');
+
+// ---------- separadores ----------
+const views=[...document.querySelectorAll('.view')],links=[...document.querySelectorAll('nav.tabs a')];
+const route=(nav)=>{const id=(location.hash||'#inicio').slice(1);const v=views.find(x=>x.id===id)||views[0];
+views.forEach(x=>{const on=x===v;if(on&&x.hidden){x.hidden=false;if(!RM){x.classList.remove('enter');void x.offsetWidth;x.classList.add('enter')}}else if(!on)x.hidden=true});
+links.forEach(a=>{const on=a.hash==='#'+v.id;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');if(on&&innerWidth<=600)a.parentElement.scrollTo({left:a.offsetLeft-a.parentElement.clientWidth/2+a.clientWidth/2})});
+hideTip();scrollTo({top:0});if(nav){const h=v.querySelector('h1,h2');h.tabIndex=-1;h.focus({preventScroll:true})}};
+addEventListener('hashchange',()=>route(true));route(false);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('rect,circle,.tile,.crow,.bar,.lcol'))clearHl()});
+const tw=$('nav.tabs .wrap'),te=()=>tw.classList.toggle('end',tw.scrollLeft+tw.clientWidth>=tw.scrollWidth-2);tw.addEventListener('scroll',te,{passive:true});te();
+}
+</script>
+</body>
+</html>
